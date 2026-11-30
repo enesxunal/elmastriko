@@ -117,7 +117,7 @@ export default async function WomenTypePage({ params }: { params: Promise<{ type
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}/>
     <StoreHeader/>
     <main className="listing-page">
-      <div className="listing-hero women-listing">
+      <div className="listing-hero women-listing"><img className="listing-hero-media" src="/images/category-women.webp" alt="" loading="eager" fetchPriority="high"/>
         <span>ELMAS TRİKO / KADIN</span>
         <h1>{category.heading}</h1>
         <p>{category.intro}</p>

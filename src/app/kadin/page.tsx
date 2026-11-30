@@ -94,7 +94,7 @@ export default async function WomenPage({ searchParams }: { searchParams: Promis
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}/>
     <StoreHeader/>
     <main className="listing-page">
-      <div className="listing-hero women-listing">
+      <div className="listing-hero women-listing"><img className="listing-hero-media" src="/images/category-women.webp" alt="" loading="eager" fetchPriority="high"/>
         <span>ELMAS TRİKO / WOMEN 2026</span>
         <h1>Kadın Triko Modelleri</h1>
         <p>Yeni sezon kadın hırka, triko takım ve zamansız örgü modellerini keşfedin.</p>

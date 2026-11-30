@@ -25,7 +25,7 @@ export default async function MenPage({ searchParams }: { searchParams: Promise<
   ]);
 
   return <><StoreHeader/><main className="listing-page">
-    <div className="listing-hero men-listing"><span>ELMAS TRİKO / MEN 2026</span><h1>Erkek Triko Modelleri</h1><p>Yeni sezon erkek triko, hırka ve kazak koleksiyonu.</p></div>
+    <div className="listing-hero men-listing"><img className="listing-hero-media" src="/images/elmas-triko-erkek-krem-polo.webp" alt="" loading="eager" fetchPriority="high"/><span>ELMAS TRİKO / MEN 2026</span><h1>Erkek Triko Modelleri</h1><p>Yeni sezon erkek triko, hırka ve kazak koleksiyonu.</p></div>
     <div className="listing-toolbar"><span>{list.length} ürün</span><span>Elmas Triko</span></div>
     {list.length ? <>
       <CatalogFilters basePath="/erkek" currentType={params.type} currentSort={params.sort} types={types}/>
