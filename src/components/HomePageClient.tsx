@@ -7,6 +7,7 @@ import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import AgencySignature from "./AgencySignature";
 
 import Image from "next/image";
+import ResponsiveProductImage from "./ResponsiveProductImage";
 import Link from "next/link";
 import NewsletterForm from "@/components/NewsletterForm";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -130,7 +131,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
           {products.map((product, i) => (
             <article className={"product-card product-" + (i + 1)} key={product.name}>
               <a href={"/urun/" + toProductSeoSlug(product.slug)} className="product-image-wrap">
-                <img loading="lazy" decoding="async" src={product.image} alt={product.name} />
+                <ResponsiveProductImage src={product.image} alt={product.name} sizes="(max-width: 768px) 50vw, 25vw"/>
                 <span className="product-badge">{FLOWER_CARDIGAN_SLUGS.has(product.slug) ? "1 ALANA 1 BEDAVA" : product.badge || "Yeni"}</span>
                 <span className="quick-add"><ArrowRight size={16}/> Ürünü incele</span>
               </a>

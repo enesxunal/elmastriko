@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { Product, products as fallbackProducts } from "@/lib/catalog";
 import { applyProductEditorial } from "@/lib/product-editorial";
@@ -92,7 +93,8 @@ function mapDbProduct(row: DbProduct): Product {
   };
 }
 
-async function fetchDbProducts() {
+// Request-scoped memoization only: never persist stock or prices across requests.
+const fetchDbProducts = cache(async function fetchDbProducts() {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("products")
@@ -107,7 +109,7 @@ async function fetchDbProducts() {
 
   if (error || !data) return [];
   return (data as unknown as DbProduct[]).map(mapDbProduct).map(applyProductEditorial);
-}
+});
 
 export async function getProducts(options?: {
   gender?: "kadin" | "erkek";

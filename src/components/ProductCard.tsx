@@ -9,6 +9,7 @@ import { Product, formatPrice } from "@/lib/catalog";
 import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import FavoriteButton from "./FavoriteButton";
+import ResponsiveProductImage from "./ResponsiveProductImage";
 import { useStore } from "./StoreProvider";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -32,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return <article className="catalog-card">
     <Link href={"/urun/" + toProductSeoSlug(product.slug)} className="catalog-card-image">
-      <img src={product.image} alt={`Elmas Triko ${product.name}`}/>
+      <ResponsiveProductImage src={product.image} alt={`Elmas Triko ${product.name}`} sizes="(max-width: 900px) 50vw, 25vw"/>
       {FLOWER_CARDIGAN_SLUGS.has(product.slug) ? <span>1 ALANA 1 BEDAVA</span> : isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : product.badge && <span>{product.badge}</span>}
     </Link>
     <div className="catalog-card-info">

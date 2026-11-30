@@ -36,7 +36,7 @@ const protectedHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], remotePatterns: [{ protocol: "https", hostname: "media.elmastriko.com", port: "", pathname: "/products/**", search: "" }] },
   async redirects() {
     return [
       { source: "/kadin/triko", destination: "/kadin", permanent: true },

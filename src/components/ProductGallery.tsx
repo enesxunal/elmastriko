@@ -1,5 +1,6 @@
 "use client";
 
+import ResponsiveProductImage from "./ResponsiveProductImage";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
@@ -53,7 +54,7 @@ export default function ProductGallery({
       <div className="product-gallery-rail" ref={railRef} onScroll={handleScroll}>
         {visibleMedia.map((item, index) => (
           <div className="product-gallery-slide" key={item.url + index}>
-            <img src={item.url} alt={`Elmas Triko ${name}${item.color ? ` - ${item.color}` : selectedColor ? ` - ${selectedColor}` : ""} ürün görseli ${index + 1}`} loading={index === 0 ? "eager" : "lazy"}/>
+            <ResponsiveProductImage src={item.url} alt={`Elmas Triko ${name}${item.color ? ` - ${item.color}` : selectedColor ? ` - ${selectedColor}` : ""} ürün görseli ${index + 1}`} sizes="(max-width: 900px) 100vw, 67vw" eager={index === 0}/>
           </div>
         ))}
       </div>
@@ -79,7 +80,7 @@ export default function ProductGallery({
           aria-current={index === active ? "true" : undefined}
           key={"thumb-" + item.url + index}
         >
-          <img src={item.url} alt="" loading="lazy"/>
+          <ResponsiveProductImage src={item.url} alt="" sizes="90px"/>
         </button>
       ))}
     </div>}
