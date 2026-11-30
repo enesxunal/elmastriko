@@ -12,7 +12,10 @@ export function canOptimizeProductImage(src: string): boolean {
 
 export default function ResponsiveProductImage({src,alt,sizes,eager=false}:{src:string;alt:string;sizes:string;eager?:boolean}) {
   const [failedSource,setFailedSource]=useState<string|null>(null);
+  const [failedOriginal,setFailedOriginal]=useState<string|null>(null);
+  const placeholder="/images/product-placeholder.svg";
+  if (!src || src===placeholder || failedOriginal===src) return <img src={placeholder} alt={alt ? "Ürün görseli şu anda yüklenemiyor" : ""} width={900} height={1200} loading={eager?"eager":"lazy"} decoding="async"/>;
   // Unknown origins and image optimization failures retain the original image.
-  if (!canOptimizeProductImage(src) || failedSource===src) return <img src={src} alt={alt} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} decoding="async"/>;
+  if (!canOptimizeProductImage(src) || failedSource===src) return <img src={src} alt={alt} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} decoding="async" onError={()=>setFailedOriginal(src)}/>;
   return <Image src={src} alt={alt} width={900} height={1200} sizes={sizes} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} onError={()=>setFailedSource(src)}/>;
 }

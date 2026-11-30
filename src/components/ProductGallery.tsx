@@ -18,7 +18,7 @@ export default function ProductGallery({
   selectedColor?: string;
 }) {
   const allMedia = useMemo<MediaItem[]>(
-    () => media?.length ? media : (images.length ? images : ["/images/product-placeholder.webp"]).map(url => ({ url, color: null })),
+    () => media?.length ? media : (images.length ? images : ["/images/product-placeholder.svg"]).map(url => ({ url, color: null })),
     [images, media],
   );
 
