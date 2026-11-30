@@ -40,7 +40,7 @@ export default function CartPage() {
       <section className="cart-items">
         <div className="shipping-progress">
           <div><span style={{width: (freeShippingThreshold === 0 ? 100 : Math.min(100, (subtotal / freeShippingThreshold) * 100)) + "%"}}/></div>
-          <p>{blackFriday ? "30 Kasım sonuna kadar tüm siparişlerde kargo ücretsiz." : shippingCampaignActive ? "31 Ekim sonuna kadar tüm siparişlerde kargo ücretsiz. Minimum tutar yok." : subtotal === 0 ? freeShippingThreshold.toLocaleString("tr-TR") + " TL ve üzeri siparişlerde kargo ücretsiz." : freeShipping ? "Ücretsiz kargo kazandınız." : "Ücretsiz kargo için " + remaining.toLocaleString("tr-TR") + " TL daha ekleyin."}</p>
+          <p>{shippingCampaignActive ? "Tüm siparişlerde kargo ücretsiz. Minimum tutar yok." : subtotal === 0 ? freeShippingThreshold.toLocaleString("tr-TR") + " TL ve üzeri siparişlerde kargo ücretsiz." : freeShipping ? "Ücretsiz kargo kazandınız." : "Ücretsiz kargo için " + remaining.toLocaleString("tr-TR") + " TL daha ekleyin."}</p>
         </div>
         {loading && cart.length > 0 ? <div className="cart-loading">Sepet güncelleniyor...</div> :
         lines.length === 0 ? <div className="empty-cart"><span>SEPETİNİZ BOŞ</span><h2>Henüz ürün eklemediniz.</h2><Link href="/kadin">Alışverişe başla →</Link></div> :

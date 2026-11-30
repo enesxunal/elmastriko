@@ -7,12 +7,15 @@ type CommerceSettings = {
   currency: string;
   freeShippingThreshold: number;
   shippingFee: number | null;
+  shippingCampaignActive: boolean;
+  shippingCampaignEndsAt?: string | null;
 };
 
 const fallback: CommerceSettings = {
   currency: "TRY",
   freeShippingThreshold: 5000,
   shippingFee: null,
+  shippingCampaignActive: false,
 };
 
 export function useCommerceSettings() {
@@ -34,6 +37,7 @@ export function useCommerceSettings() {
           freeShippingThreshold: Number.isFinite(Number(body.freeShippingThreshold))
             ? Number(body.freeShippingThreshold)
             : fallback.freeShippingThreshold,
+          shippingCampaignActive: body.shippingCampaignActive === true && body.shippingCampaignEndsAt === null,
           shippingFee: body.shippingFee === null || body.shippingFee === undefined
             ? null
             : Number(body.shippingFee),
@@ -49,5 +53,6 @@ export function useCommerceSettings() {
     return () => { cancelled = true; };
   }, []);
 
-  return { ...settings, freeShippingThreshold: shippingCampaignActive ? 0 : settings.freeShippingThreshold, shippingCampaignActive, loading };
+  const active = shippingCampaignActive || settings.shippingCampaignActive;
+  return { ...settings, freeShippingThreshold: active ? 0 : settings.freeShippingThreshold, shippingCampaignActive: active, loading };
 }

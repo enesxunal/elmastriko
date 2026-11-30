@@ -485,7 +485,7 @@ export default function CheckoutPage() {
       <p><span>Kargo</span><b>{commerceLoading ? "Hesaplanıyor" : freeShipping ? "Ücretsiz" : hasUnknownPrice ? "Hesaplanacak" : effectiveShippingFee === null ? "Kargo tutarı onayda" : formatPrice(effectiveShippingFee)}</b></p>
       <p className="checkout-grand-total"><span>Toplam</span><b>{hasUnknownPrice ? "—" : commerceLoading ? "Hesaplanıyor" : total === null ? "Kargo tutarı onayda" : formatPrice(total)}</b></p>
       <div className="checkout-trust">
-        {shippingCampaignActive && <span><b>Kargo bizden</b><small>{blackFriday ? "30 Kasım sonuna kadar minimum tutar olmadan ücretsiz." : "31 Ekim sonuna kadar minimum tutar olmadan ücretsiz."}</small></span>}
+        {shippingCampaignActive && <span><b>Kargo bizden</b><small>Minimum tutar olmadan ücretsiz.</small></span>}
         {paymentMethod === "card"
           ? <span><b>3D Secure koruması</b><small>Kart bilgileriniz Elmas Triko sunucularında tutulmaz.</small></span>
           : <span><b>Manuel ödeme kontrolü</b><small>EFT/Havale ödemesi banka hesabı kontrol edildikten sonra onaylanır.</small></span>}

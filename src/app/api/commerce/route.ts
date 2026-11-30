@@ -22,12 +22,13 @@ export async function GET() {
     : Number(rawFee);
 
   const blackFriday = isBlackFridayActive();
-  const campaignActive = blackFriday || isShippingCampaignActive();
+  const permanentFreeShipping = threshold === 0 && shippingFee === 0;
+  const campaignActive = permanentFreeShipping || blackFriday || isShippingCampaignActive();
   return NextResponse.json({
     currency: String(value.currency || "TRY"),
     freeShippingThreshold: campaignActive ? 0 : Number.isFinite(threshold) ? threshold : FALLBACK_THRESHOLD,
     shippingCampaignActive: campaignActive,
-    shippingCampaignEndsAt: blackFriday ? new Date(BLACK_FRIDAY_END_MS).toISOString() : SHIPPING_CAMPAIGN_END,
+    shippingCampaignEndsAt: permanentFreeShipping ? null : blackFriday ? new Date(BLACK_FRIDAY_END_MS).toISOString() : SHIPPING_CAMPAIGN_END,
     shippingFee: campaignActive ? 0 : shippingFee !== null && Number.isFinite(shippingFee) ? shippingFee : null,
   }, {
     headers: { "Cache-Control": "no-store" },

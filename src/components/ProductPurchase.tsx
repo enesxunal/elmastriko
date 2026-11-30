@@ -101,7 +101,7 @@ export default function ProductPurchase({ product, selectedColor, onColorChange 
     <span className="product-category">{product.category === "kadin" ? "Kadın" : "Erkek"} / {product.type}</span>
     <h1>{product.name}</h1>
     <div className="product-main-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && selectedPrice !== null ? <span className="bf-sale-price"><del>{formatPrice(selectedPrice)}</del><strong>{formatPrice(blackFridayPrice(selectedPrice))}</strong><small className="bf-sale-tag">BLACK FRIDAY -%25</small></span> : formatPrice(selectedPrice)}</div>
-    <p className="product-shipping-note">{isBlackFridayActive() ? "30 Kasım sonuna kadar tüm siparişlerde kargo ücretsiz." : shippingCampaignActive ? "31 Ekim sonuna kadar kargo ücretsiz. Minimum tutar yok." : shippingLoading ? "Kargo bilgisi yükleniyor…" : selectedPrice !== null && selectedPrice * safeQty >= freeShippingThreshold ? "Bu seçimde kargo ücretsiz." : shippingFee !== null ? `Kargo ${formatPrice(shippingFee)} · ${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz.` : "Kargo bedeli sepette gösterilir."}</p>
+    <p className="product-shipping-note">{shippingCampaignActive ? "Tüm siparişlerde kargo ücretsiz. Minimum tutar yok." : shippingLoading ? "Kargo bilgisi yükleniyor…" : selectedPrice !== null && selectedPrice * safeQty >= freeShippingThreshold ? "Bu seçimde kargo ücretsiz." : shippingFee !== null ? `Kargo ${formatPrice(shippingFee)} · ${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz.` : "Kargo bedeli sepette gösterilir."}</p>
     {FLOWER_CARDIGAN_SLUGS.has(product.slug) && <div className="shipping-progress" role="note"><strong>1 Alana 1 Bedava</strong><p>Kampanyaya dahil iki hırka seçin; uygun fiyatlı olan sepette otomatik olarak ücretsiz olur. Renk ve bedenleri karıştırabilirsiniz.</p></div>}
     <p className="product-desc">{product.description}</p>
 
@@ -193,7 +193,7 @@ export default function ProductPurchase({ product, selectedColor, onColorChange 
     </div>, document.body)}
 
     <div className="product-assurances">
-      <div><Truck size={17}/><span><b>{shippingCampaignActive ? "Kargo bizden" : "Ücretsiz kargo"}</b><small>{isBlackFridayActive() ? "30 Kasım sonuna kadar tüm siparişlerde" : shippingCampaignActive ? "31 Ekim’e kadar tüm siparişlerde" : "5.000 TL ve üzeri siparişlerde"}</small></span></div>
+      <div><Truck size={17}/><span><b>{shippingCampaignActive ? "Kargo bizden" : "Ücretsiz kargo"}</b><small>{shippingCampaignActive ? "Tüm siparişlerde" : `${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri siparişlerde`}</small></span></div>
       <div><RotateCcw size={17}/><span><b>İade ve değişim desteği</b><small><Link href="/kargo-iade">Koşulları inceleyin →</Link></small></span></div>
       <div><ShieldCheck size={17}/><span><b>Güvenli ödeme</b><small>3D Secure kart ve EFT</small></span></div>
     </div>

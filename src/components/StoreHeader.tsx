@@ -1,7 +1,6 @@
 "use client";
 
-import { useShippingCampaign } from "@/hooks/useShippingCampaign";
-import { isBlackFridayActive } from "@/lib/black-friday";
+import { useCommerceSettings } from "@/hooks/useCommerceSettings";
 import BlackFridayCountdown from "./BlackFridayCountdown";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
@@ -10,7 +9,7 @@ import { ArrowRight, Heart, Search, ShoppingBag, UserRound } from "lucide-react"
 import { useStore } from "./StoreProvider";
 
 export default function StoreHeader() {
-  const shippingCampaignActive = useShippingCampaign();
+  const { shippingCampaignActive, loading, freeShippingThreshold } = useCommerceSettings();
   const { cartCount, favorites } = useStore();
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -40,7 +39,7 @@ export default function StoreHeader() {
     <>
       <BlackFridayCountdown/>
       <div className="topbar">
-        <span>{isBlackFridayActive() ? "30 Kasım sonuna kadar tüm siparişlerde kargo ücretsiz" : shippingCampaignActive ? "31 Ekim’e kadar kargo bizden" : "5.000 TL ve üzeri ücretsiz kargo"}</span>
+        <span>{shippingCampaignActive ? "Tüm siparişlerde ücretsiz kargo" : loading ? "Türkiye içi gönderim" : `${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz kargo`}</span>
         <span className="topbar-center">Yeni sezon · 2026</span>
         <span>Güvenli ödeme</span>
       </div>
