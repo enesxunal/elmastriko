@@ -1,8 +1,8 @@
 "use client";
 
-import { bestGiftPromotion } from "@/lib/four-product-gift";
+import { bestGiftPromotion, concurrentCampaignDiscount, FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { trackCartAddition } from "@/lib/commerce-tracking";
-import { blackFridayDiscount, blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
+import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import StoreHeader from "@/components/StoreHeader";
 import StoreFooter from "@/components/StoreFooter";
 import Link from "next/link";
@@ -21,9 +21,11 @@ export default function CartPage() {
   const hasUnknownPrice = lines.some(x => x.unitPrice === null);
   const subtotal = lines.reduce((sum, x) => sum + ((x.unitPrice || 0) * x.line.qty), 0);
   const blackFriday = isBlackFridayActive();
-  const promotion = bestGiftPromotion(lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice })));
-  const gift = blackFriday ? 0 : promotion.amount;
-  const discount = blackFriday ? blackFridayDiscount(subtotal) : gift;
+  const pricedLines = lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice }));
+  const concurrent = concurrentCampaignDiscount(pricedLines);
+  const promotion = blackFriday ? { amount: concurrent.gift, label: "1 Alana 1 Bedava" } : bestGiftPromotion(pricedLines);
+  const gift = promotion.amount;
+  const discount = blackFriday ? concurrent.total : gift;
   const discountedSubtotal = subtotal - discount;
   const freeShipping = discountedSubtotal >= freeShippingThreshold;
   const effectiveShippingFee = lines.length === 0 ? 0 : freeShipping ? 0 : shippingFee;
@@ -45,14 +47,14 @@ export default function CartPage() {
         lines.map(({ line, product, unitPrice }) => <div className="cart-line" key={line.slug + line.size + line.color}>
           <Link href={"/urun/" + product.slug}><img src={product.image} alt={product.name}/></Link>
           <div className="cart-line-main"><Link href={"/urun/" + product.slug}><h3>{product.name}</h3></Link><p>{line.size && "Beden: " + line.size}{line.color && " · Renk: " + line.color}</p><div className="cart-qty"><button type="button" aria-label="Adedi azalt" onClick={() => { const item=gaItem(product,1,unitPrice,line.color,line.size);if(item) gaEvent("remove_from_cart",{currency:"TRY",value:item.price,items:[item]});setQty(line,line.qty-1); }}><Minus size={14}/></button><span>{line.qty}</span><button type="button" aria-label="Adedi artır" onClick={() => { trackCartAddition(product,{...line,qty:1},unitPrice);setQty(line,line.qty+1); }}><Plus size={14}/></button></div></div>
-          <div className="cart-line-side"><span className="bf-sale-price">{blackFriday && unitPrice !== null ? <><del>{formatPrice(unitPrice)}</del><strong>{formatPrice(blackFridayPrice(unitPrice))}</strong></> : <strong>{formatPrice(unitPrice)}</strong>}</span><button onClick={() => {const item=gaItem(product,line.qty,unitPrice,line.color,line.size);if(item) gaEvent("remove_from_cart",{currency:"TRY",value:item.price*line.qty,items:[item]});removeFromCart(line);}} aria-label="Kaldır"><Trash2 size={16}/></button></div>
+          <div className="cart-line-side"><span className="bf-sale-price">{blackFriday && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && unitPrice !== null ? <><del>{formatPrice(unitPrice)}</del><strong>{formatPrice(blackFridayPrice(unitPrice))}</strong></> : <strong>{formatPrice(unitPrice)}</strong>}</span><button onClick={() => {const item=gaItem(product,line.qty,unitPrice,line.color,line.size);if(item) gaEvent("remove_from_cart",{currency:"TRY",value:item.price*line.qty,items:[item]});removeFromCart(line);}} aria-label="Kaldır"><Trash2 size={16}/></button></div>
         </div>)}
       </section>
       <aside className="cart-summary premium-cart-summary">
         <div className="summary-kicker">SİPARİŞ ÖZETİ</div><h2>Toplamınız</h2>
         <div><span>Ara toplam</span><b>{hasUnknownPrice ? "Fiyat listesi bekleniyor" : formatPrice(subtotal)}</b></div>
         {gift > 0 && <div><span>{promotion.label}</span><b>-{formatPrice(gift)}</b></div>}
-        {blackFriday && <div><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(discount)}</b></div>}
+        {blackFriday && <div><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(concurrent.blackFriday)}</b></div>}
         <div><span>Kargo</span><b>{commerceLoading ? "Hesaplanıyor" : freeShipping ? "Ücretsiz" : hasUnknownPrice ? "Hesaplanacak" : effectiveShippingFee === null ? "Kargo tutarı onayda" : formatPrice(effectiveShippingFee)}</b></div>
         <div className="summary-total"><span>Toplam</span><b>{hasUnknownPrice || total === null ? "—" : formatPrice(total)}</b></div>
         {lines.length > 0 && total !== null && !hasUnknownPrice && !commerceLoading ? <Link href="/checkout">Güvenli Ödemeye Geç</Link> : <span className="disabled-checkout">Güvenli Ödemeye Geç</span>}

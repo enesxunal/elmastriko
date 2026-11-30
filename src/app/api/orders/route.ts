@@ -1,5 +1,6 @@
 import { recordCheckoutEvent } from "@/lib/checkout-diagnostics-server";
-import { isBlackFridayActive, blackFridayDiscount } from "@/lib/black-friday";
+import { concurrentCampaignDiscount } from "@/lib/four-product-gift";
+import { isBlackFridayActive } from "@/lib/black-friday";
 import { checkoutErrorCode, type CheckoutDiagnosticContext } from "@/lib/checkout-diagnostics";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -93,7 +94,16 @@ export async function POST(request: NextRequest) {
       console.error("Black Friday order response is incomplete");
       return NextResponse.json({ error: "İndirimli sipariş tutarı doğrulanamadı. Ödeme başlatılmadı." }, { status: 503 });
     }
-    const discountTotal = blackFridayDiscount(subtotal);
+    const admin = createAdminClient();
+    const { data: storedItems, error: itemsError } = await admin.from("order_items").select("quantity,unit_price,products(slug)").eq("order_id", result.orderId);
+    const priced = (storedItems ?? []).map(item => {
+      const related = item.products as unknown as { slug: string } | { slug: string }[] | null;
+      return { slug: (Array.isArray(related) ? related[0]?.slug : related?.slug) ?? "", qty: Number(item.quantity), unitPrice: Number(item.unit_price) };
+    });
+    if (itemsError || !priced.length || priced.some(x => !x.slug || !Number.isInteger(x.qty) || x.qty <= 0 || !Number.isFinite(x.unitPrice) || x.unitPrice < 0) || Math.abs(priced.reduce((sum,x)=>sum+x.qty*x.unitPrice,0)-subtotal)>0.01) {
+      return NextResponse.json({ error: "Kampanya tutarı doğrulanamadı. Ödeme başlatılmadı." }, { status: 503 });
+    }
+    const discountTotal = concurrentCampaignDiscount(priced).total;
     const grandTotal = Math.round((subtotal - discountTotal) * 100) / 100;
     const { data: updated, error: updateError } = await createAdminClient()
       .from("orders").update({

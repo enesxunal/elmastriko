@@ -33,11 +33,11 @@ export default function ProductCard({ product }: { product: Product }) {
   return <article className="catalog-card">
     <Link href={"/urun/" + toProductSeoSlug(product.slug)} className="catalog-card-image">
       <img src={product.image} alt={`Elmas Triko ${product.name}`}/>
-      {isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : FLOWER_CARDIGAN_SLUGS.has(product.slug) ? <span>1 ALANA 1 BEDAVA</span> : product.badge && <span>{product.badge}</span>}
+      {FLOWER_CARDIGAN_SLUGS.has(product.slug) ? <span>1 ALANA 1 BEDAVA</span> : isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : product.badge && <span>{product.badge}</span>}
     </Link>
     <div className="catalog-card-info">
       <div><Link href={"/urun/" + toProductSeoSlug(product.slug)}><h3>{product.name}</h3></Link><p>{product.colors[0]}</p></div>
-      <div className="catalog-price"><span className="bf-sale-price">{isBlackFridayActive() && product.price !== null ? <><del>{formatPrice(product.price)}</del><strong>{formatPrice(blackFridayPrice(product.price))}</strong></> : <strong>{formatPrice(product.price)}</strong>}</span><FavoriteButton slug={product.slug}/></div>
+      <div className="catalog-price"><span className="bf-sale-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && product.price !== null ? <><del>{formatPrice(product.price)}</del><strong>{formatPrice(blackFridayPrice(product.price))}</strong></> : <strong>{formatPrice(product.price)}</strong>}</span><FavoriteButton slug={product.slug}/></div>
     </div>
     <button
       type="button"

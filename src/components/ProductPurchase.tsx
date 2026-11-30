@@ -100,9 +100,9 @@ export default function ProductPurchase({ product, selectedColor, onColorChange 
   return <>
     <span className="product-category">{product.category === "kadin" ? "Kadın" : "Erkek"} / {product.type}</span>
     <h1>{product.name}</h1>
-    <div className="product-main-price">{isBlackFridayActive() && selectedPrice !== null ? <span className="bf-sale-price"><del>{formatPrice(selectedPrice)}</del><strong>{formatPrice(blackFridayPrice(selectedPrice))}</strong><small className="bf-sale-tag">BLACK FRIDAY -%25</small></span> : formatPrice(selectedPrice)}</div>
+    <div className="product-main-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && selectedPrice !== null ? <span className="bf-sale-price"><del>{formatPrice(selectedPrice)}</del><strong>{formatPrice(blackFridayPrice(selectedPrice))}</strong><small className="bf-sale-tag">BLACK FRIDAY -%25</small></span> : formatPrice(selectedPrice)}</div>
     <p className="product-shipping-note">{isBlackFridayActive() ? "30 Kasım sonuna kadar tüm siparişlerde kargo ücretsiz." : shippingCampaignActive ? "31 Ekim sonuna kadar kargo ücretsiz. Minimum tutar yok." : shippingLoading ? "Kargo bilgisi yükleniyor…" : selectedPrice !== null && selectedPrice * safeQty >= freeShippingThreshold ? "Bu seçimde kargo ücretsiz." : shippingFee !== null ? `Kargo ${formatPrice(shippingFee)} · ${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz.` : "Kargo bedeli sepette gösterilir."}</p>
-    {!isBlackFridayActive() && FLOWER_CARDIGAN_SLUGS.has(product.slug) && <div className="shipping-progress" role="note"><strong>1 Alana 1 Bedava</strong><p>Kampanyaya dahil iki hırka seçin; uygun fiyatlı olan sepette otomatik olarak ücretsiz olur. Renk ve bedenleri karıştırabilirsiniz.</p></div>}
+    {FLOWER_CARDIGAN_SLUGS.has(product.slug) && <div className="shipping-progress" role="note"><strong>1 Alana 1 Bedava</strong><p>Kampanyaya dahil iki hırka seçin; uygun fiyatlı olan sepette otomatik olarak ücretsiz olur. Renk ve bedenleri karıştırabilirsiniz.</p></div>}
     <p className="product-desc">{product.description}</p>
 
     {product.colors.length > 1 && <div className="product-option">

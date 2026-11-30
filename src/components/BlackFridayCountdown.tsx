@@ -24,7 +24,7 @@ export default function BlackFridayCountdown() {
 
   return <div className="bf-countdown" aria-label="Black Friday kampanyası">
     <Link href="/yeni-gelenler" className="bf-countdown-message">
-      <strong>BLACK FRIDAY</strong><span>TÜM ÜRÜNLERDE <b>%25 İNDİRİM</b> <em>+</em> ÜCRETSİZ KARGO</span>
+      <strong>BLACK FRIDAY</strong><span>SEÇİLİ ÜRÜNLERDE <b>%25 İNDİRİM</b> <em>+</em> ÜCRETSİZ KARGO</span>
     </Link>
     <div className="bf-countdown-clock" aria-label="Kampanyanın bitmesine kalan süre">
       <span className="bf-clock-label">SON</span>

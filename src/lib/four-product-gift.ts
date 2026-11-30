@@ -28,3 +28,11 @@ export function bestGiftPromotion(lines:PricedLine[]):{amount:number; label:stri
     ? {amount:flower,label:"Çiçek desenli kapüşonlu hırka — 1 Alana 1 Bedava"}
     : {amount:four,label:"4 farklı ürün — en ucuz 1 ürün hediye"};
 }
+
+/** Black Friday excludes the three BOGO models. Both promotions can apply to different lines. */
+export function concurrentCampaignDiscount(lines: PricedLine[]) {
+  const gift = flowerCardiganGift(lines);
+  const regularSubtotal = lines.filter(x=>!FLOWER_CARDIGAN_SLUGS.has(x.slug)).reduce((sum,x)=>sum+(x.unitPrice ?? 0)*x.qty,0);
+  const blackFriday = Math.round(regularSubtotal * 25) / 100;
+  return { gift, blackFriday, total: Math.round((gift+blackFriday)*100)/100 };
+}
