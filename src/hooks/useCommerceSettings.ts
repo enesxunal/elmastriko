@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createInFlightReader } from "@/lib/commerce-settings-request";
 import { useShippingCampaign } from "./useShippingCampaign";
 
 type CommerceSettings = {
@@ -18,6 +19,12 @@ const fallback: CommerceSettings = {
   shippingCampaignActive: false,
 };
 
+const readCommerce = createInFlightReader(async () => {
+  const response = await fetch("/api/commerce", { cache: "no-store" });
+  if (!response.ok) throw new Error("commerce_unavailable");
+  return await response.json() as Partial<CommerceSettings>;
+});
+
 export function useCommerceSettings() {
   const shippingCampaignActive = useShippingCampaign();
   const [settings, setSettings] = useState<CommerceSettings>(fallback);
@@ -28,9 +35,7 @@ export function useCommerceSettings() {
 
     async function load() {
       try {
-        const response = await fetch("/api/commerce", { cache: "no-store" });
-        if (!response.ok) return;
-        const body = await response.json() as Partial<CommerceSettings>;
+        const body = await readCommerce();
         if (cancelled) return;
         setSettings({
           currency: typeof body.currency === "string" ? body.currency : fallback.currency,
