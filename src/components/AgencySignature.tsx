@@ -13,7 +13,7 @@ export default function AgencySignature({ theme = "dark", logoSrc = "/brand/3kar
         <span className={styles.eyebrow}><span className={styles.squares} aria-hidden="true"><i/><i/><i/></span>TASARIM & GELİŞTİRME</span>
         <p>İyi fikirler, <span>iz bırakır.</span></p>
       </div>
-      <a className={styles.credit} href="https://3kareajans.com/" target="_blank" rel="noopener noreferrer" aria-label="3 Kare Ajans — tasarım ve geliştirme. Yeni sekmede açılır.">
+      <a className={styles.credit} href="https://3kareajans.com/" target="_blank" rel="noopener noreferrer" aria-label="3kareajans.com — 3 Kare Ajans, tasarım ve geliştirme. Yeni sekmede açılır.">
         <span className={styles.brand}>
           <svg className={styles.logo} viewBox="0 37 352 109" role="img" aria-label="3 Kare Ajans"><image href={logoSrc} width="491" height="168"/></svg>
           <span className={styles.domain}>3kareajans.com</span>

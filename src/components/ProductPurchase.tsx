@@ -8,7 +8,7 @@ import { Product, formatPrice } from "@/lib/catalog";
 import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import { useStore } from "./StoreProvider";
-import { useMemo, useState, useEffect, useCallback } from "react";
+import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { trackProductView, trackCartAddition } from "@/lib/commerce-tracking";
 
 export default function ProductPurchase({ product, initialVariantId, selectedColor, onColorChange }: { product: Product; initialVariantId?: string; selectedColor?: string; onColorChange?: (color: string) => void }) {
@@ -22,6 +22,20 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const sizeDialog = useRef<HTMLDialogElement>(null);
+  const sizeGuideTrigger = useRef<HTMLElement | null>(null);
+  function openSizeGuide() {
+    sizeGuideTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSizeGuideOpen(true);
+  }
+  function closeSizeGuide() { setSizeGuideOpen(false); }
+  useEffect(() => {
+    if (!sizeGuideOpen) return;
+    const dialog = sizeDialog.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); sizeGuideTrigger.current?.focus(); };
+  }, [sizeGuideOpen]);
   const sizeGuideImage = product.category === "kadin" ? "/beden-tablolari/kadin-beden-tablosu.png" : "/beden-tablolari/erkek-beden-tablosu.png";
   const sizeGuideLabel = product.category === "kadin" ? "Kadın" : "Erkek";
   const isFavorite = favorites.includes(product.slug);
@@ -129,7 +143,7 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
     </div>}
 
     {product.sizes.length > 0 && <div className="product-option">
-      <div className="product-option-head"><label>Beden</label><button type="button" onClick={() => setSizeGuideOpen(true)} aria-haspopup="dialog" style={{ background: "none", border: 0, color: "#23513f", textDecoration: "underline", cursor: "pointer", fontSize: 14 }}>Beden Tablosu ↗</button><span>{size}</span></div>
+      <div className="product-option-head"><label>Beden</label><button type="button" onClick={openSizeGuide} aria-haspopup="dialog" style={{ background: "none", border: 0, color: "#23513f", textDecoration: "underline", cursor: "pointer", fontSize: 14 }}>Beden Tablosu ↗</button><span>{size}</span></div>
       <div className="size-pills">{product.sizes.map(s => {
         const enabled = sizeHasStock(s);
         return <button
@@ -168,7 +182,7 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
 
     <section className="mobile-product-buybar" aria-label="Hızlı satın alma">
       <div className="mobile-product-buybar-info">
-        <strong>{formatPrice(selectedPrice)}</strong>
+        <strong>{formatPrice(isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) ? blackFridayPrice(selectedPrice) : selectedPrice)}</strong>
         {product.sizes.length > 0 ? <label>
           <span>Beden</span>
           <select aria-label="Hızlı satın alma beden seçimi" value={size} onChange={event => { setSize(event.target.value); setQty(1); setAdded(false); setStockError(""); }}>
@@ -185,12 +199,10 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
       <div className="mobile-product-buybar-feedback" role="status" aria-live="polite">{stockError || (added ? `${size} beden${safeQty > 1 ? ` · ${safeQty} adet` : ""} sepete eklendi.` : "")}</div>
     </section>
 
-    {sizeGuideOpen && createPortal(<div role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSizeGuideOpen(false); }} style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,.7)", display: "grid", placeItems: "center", padding: 12 }}>
-      <div role="dialog" aria-modal="true" aria-label={`${sizeGuideLabel} beden tablosu`} onKeyDown={event => { if (event.key === "Escape") setSizeGuideOpen(false); }} style={{ background: "white", borderRadius: 14, width: "min(100%, 720px)", maxHeight: "95dvh", overflow: "auto" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px" }}><strong>{sizeGuideLabel} Beden Tablosu</strong><button type="button" autoFocus onClick={() => setSizeGuideOpen(false)} aria-label="Beden tablosunu kapat" style={{ cursor: "pointer", border: 0, background: "transparent", padding: 8, fontSize: 24 }}>×</button></div>
+    {sizeGuideOpen && createPortal(<dialog ref={sizeDialog} aria-label={`${sizeGuideLabel} beden tablosu`} onCancel={event => { event.preventDefault(); closeSizeGuide(); }} onClick={event => { if (event.target === event.currentTarget) closeSizeGuide(); }} style={{ border: 0, padding: 0, background: "white", borderRadius: 14, width: "min(calc(100% - 24px), 720px)", maxHeight: "95dvh", overflow: "auto" }} className="size-guide-dialog">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px" }}><strong>{sizeGuideLabel} Beden Tablosu</strong><button type="button" autoFocus onClick={closeSizeGuide} aria-label="Beden tablosunu kapat" style={{ cursor: "pointer", border: 0, background: "transparent", padding: 8, fontSize: 24 }}>×</button></div>
         <img src={sizeGuideImage} alt={`Elmas Triko ${sizeGuideLabel} beden tablosu`} style={{ display: "block", width: "100%", height: "auto" }}/>
-      </div>
-    </div>, document.body)}
+      </dialog>, document.body)}
 
     <div className="product-assurances">
       <div><Truck size={17}/><span><b>{shippingCampaignActive ? "Kargo bizden" : "Ücretsiz kargo"}</b><small>{shippingCampaignActive ? "Tüm siparişlerde" : `${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri siparişlerde`}</small></span></div>
@@ -221,7 +233,7 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
     </section>}
     <p className="dispatch-note">Ödeme onayından sonra <strong>1–2 iş gününde kargoya teslim.</strong></p>
     <div className="purchase-help">
-      <details><summary>Beden seçiminde yardım</summary><p>Satın almadan önce beden tablosunu inceleyin. Kalıp ve ölçü sorularınız için <a href="https://wa.me/905356007011" target="_blank" rel="noopener noreferrer">WhatsApp’tan bize yazın</a>.</p><button type="button" onClick={() => setSizeGuideOpen(true)}>Beden tablosunu aç →</button></details>
+      <details><summary>Beden seçiminde yardım</summary><p>Satın almadan önce beden tablosunu inceleyin. Kalıp ve ölçü sorularınız için <a href="https://wa.me/905356007011" target="_blank" rel="noopener noreferrer">WhatsApp’tan bize yazın</a>.</p><button type="button" onClick={openSizeGuide}>Beden tablosunu aç →</button></details>
       <details><summary>Teslimat ve sipariş takibi</summary><p>Ödemesi onaylanan siparişler 1–2 iş günü içinde kargoya verilir. Teslim süresi kargo firmasına ve bölgeye göre değişir. Kargoya verildiğinde takip bilgisini <Link href="/siparis-takip">sipariş takip sayfasından</Link> kontrol edebilirsiniz.</p><Link href="/kargo-iade">Teslimat koşulları →</Link></details>
       <div className="purchase-contact"><b>Elmas Triko resmi online mağazası</b><span><a href="https://wa.me/905356007011" target="_blank" rel="noopener noreferrer">WhatsApp’tan soru sorun →</a> · <Link href="/mesafeli-satis">Satış koşulları</Link></span></div>
     </div>

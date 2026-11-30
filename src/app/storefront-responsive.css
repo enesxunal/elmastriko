@@ -29,7 +29,7 @@
   flex: 1;
   min-width: 0;
 }
-.catalog-card-info h3 {
+.catalog-card-info :is(h2,h3) {
   margin-bottom: 5px;
   font-size: 14px;
   line-height: 1.45;
@@ -213,7 +213,7 @@
   .site-header { column-gap: 6px; }
   .site-header .brand img { width: 108px; }
   .catalog-grid { gap: 20px 10px; padding-left: 12px; padding-right: 12px; }
-  .catalog-card-info h3 { font-size: 13px; }
+  .catalog-card-info :is(h2,h3) { font-size: 13px; }
 }
 
 /* Summary-wide button rules must not squeeze the discount-code input. */
@@ -342,3 +342,12 @@
   body:has(.mobile-product-buybar) .floating-whatsapp { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; }
   body:has(.mobile-product-buybar) .floating-whatsapp svg { width: 26px; height: 26px; }
 }
+
+/* Storefront accessibility: keep the existing muted palette with readable contrast. */
+.product-info p, .catalog-card-info p, .filter-group > span,
+.bf-sale-price del, .product-category, .product-seo-copy > span,
+.related-head > span, .seo-category-copy > span, .service-row > div > b,
+.service-row > div > small, .newsletter > small, .newsletter > p.eyebrow { color: #655d54; }
+.signature-no { color: rgba(255,255,255,.7); }
+
+.size-guide-dialog::backdrop { background: rgba(0,0,0,.7); }

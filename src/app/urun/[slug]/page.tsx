@@ -148,7 +148,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       <h2 id="product-seo-heading">{product.name} hakkında</h2>
       <p>{product.description} Bu {product.category === "kadin" ? "kadın" : "erkek"} {product.type.toLocaleLowerCase("tr-TR")} modeli {product.colors.join(", ")} renk seçenekleri ve {product.sizes.join(", ")} beden seçenekleriyle sunulur. Güncel stok ve fiyat bilgisini ürün seçim alanından kontrol edebilirsiniz.</p>
     </section>
-    {related.length > 0 && <section className="related-section"><div className="related-head"><span>TAMAMLAYAN PARÇALAR</span><h2>Bunları da sevebilirsiniz.</h2></div><div className="catalog-grid">{related.map(p => <ProductCard key={p.slug} product={p}/>)}</div></section>}
+    {related.length > 0 && <section className="related-section"><div className="related-head"><span>TAMAMLAYAN PARÇALAR</span><h2>Bunları da sevebilirsiniz.</h2></div><div className="catalog-grid">{related.map(p => <ProductCard key={p.slug} product={p} headingLevel={3}/>)}</div></section>}
     <StoreFooter/>
   </>;
 }

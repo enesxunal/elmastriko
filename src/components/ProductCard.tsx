@@ -12,7 +12,8 @@ import FavoriteButton from "./FavoriteButton";
 import ResponsiveProductImage from "./ResponsiveProductImage";
 import { useStore } from "./StoreProvider";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, headingLevel = 2 }: { product: Product; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   const { addToCart } = useStore();
   const [added, setAdded] = useState(false);
 
@@ -37,7 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
       {FLOWER_CARDIGAN_SLUGS.has(product.slug) ? <span>1 ALANA 1 BEDAVA</span> : isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : product.badge && <span>{product.badge}</span>}
     </Link>
     <div className="catalog-card-info">
-      <div><Link prefetch={false} href={"/urun/" + toProductSeoSlug(product.slug)}><h3>{product.name}</h3></Link><p>{product.colors[0]}</p></div>
+      <div><Link prefetch={false} href={"/urun/" + toProductSeoSlug(product.slug)}><Heading>{product.name}</Heading></Link><p>{product.colors[0]}</p></div>
       <div className="catalog-price"><span className="bf-sale-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && product.price !== null ? <><del>{formatPrice(product.price)}</del><strong>{formatPrice(blackFridayPrice(product.price))}</strong></> : <strong>{formatPrice(product.price)}</strong>}</span><FavoriteButton slug={product.slug}/></div>
     </div>
     <button
