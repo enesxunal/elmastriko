@@ -1,3 +1,4 @@
+import { productMetadata } from "@/lib/product-metadata";
 import { jsonLd } from "@/lib/json-ld";
 import { offerPrice, requestedVariant, variantLandingPath, variantImageUrls } from "@/lib/product-offer-seo";
 import type { Metadata } from "next";
@@ -11,28 +12,11 @@ import { getProductBySlug, getProducts } from "@/lib/catalog-db";
 
 const siteUrl = "https://www.elmastriko.com";
 
-function productMetaDescription(product: {
-  name: string;
-  type: string;
-  category: "kadin" | "erkek";
-  colors: string[];
-  description: string;
-}) {
-  const audience = product.category === "kadin" ? "kadın" : "erkek";
-  const colors = product.colors.filter(Boolean).slice(0, 3).join(", ");
-  const base = product.name + " - Elmas Triko " + audience + " " + product.type.toLocaleLowerCase("tr-TR") + " modeli.";
-  const detail = colors ? " " + colors + " renk seçeneklerini, beden, fiyat ve güncel stok bilgisini online inceleyin." : " Beden, fiyat ve güncel stok bilgisini online inceleyin.";
-  const description = base + detail;
-  if (description.length <= 158) return description;
-  return description.slice(0, 155).replace(/\s+\S*$/, "").trim() + "...";
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(toCatalogProductSlug(slug));
   if (!product) return {};
-  const title = product.name;
-  const description = productMetaDescription(product);
+  const { title, description } = productMetadata(product);
   return {
     title,
     description,
