@@ -351,3 +351,12 @@
 .signature-no { color: rgba(255,255,255,.7); }
 
 .size-guide-dialog::backdrop { background: rgba(0,0,0,.7); }
+
+/* Checkout errors and persistent invoice field labels. */
+.checkout-main input[aria-invalid="true"] { border-color: #a62e29; }
+.checkout-main input[aria-invalid="true"]:focus { outline-color: #a62e29; }
+.checkout-main .checkout-optional { color: #655d54; }
+.checkout-step > div { min-width: 0; }
+@media (max-width: 700px) {
+  .checkout-main input:not([type="checkbox"]):not([type="radio"]) { font-size: 16px; }
+}

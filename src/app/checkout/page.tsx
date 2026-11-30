@@ -93,6 +93,10 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [invalidField, setInvalidField] = useState("");
+  const fieldAccessibility = (name: string, hint?: string) => ({
+    "aria-invalid": invalidField === name ? true : undefined,
+    "aria-describedby": [hint, invalidField === name ? "checkout-field-error-" + name : null].filter(Boolean).join(" ") || undefined,
+  });
   const [signedIn, setSignedIn] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
@@ -435,32 +439,32 @@ export default function CheckoutPage() {
       {internalTest && <p role="status" className="checkout-error-box">Yönetici hesabıyla oluşturulan sipariş deneme olarak kaydedilir; gerçek satış istatistiklerine ve Meta satın alma olaylarına dahil edilmez.</p>}
       <Link href="/sepet" className="checkout-back">← Sepete dön</Link>
       {paymentReturn && <p role="alert" className="checkout-error-box">Ödeme henüz tamamlanmadı. Bankanızdan ücret çekildiyse tekrar ödeme yapmadan bizimle iletişime geçin.</p>}
-      <div className="checkout-progress"><span className="done">01 Sepet</span><span className="active">02 Bilgiler</span><span>03 Ödeme</span></div>
+      <div className="checkout-progress"><span className="done">01 Sepet</span><span className="active" aria-current="step">02 Bilgiler</span><span>03 Ödeme</span></div>
       <span className="checkout-kicker">GÜVENLİ ÖDEME</span><h1>Sipariş bilgileri</h1><p className="checkout-intro">Üye olmadan siparişinizi tamamlayabilirsiniz. Teslimat bilgilerinizi girdikten sonra ödeme yönteminizi seçin.</p>
       {!signedIn && <GoogleAuthButton next="/checkout"/>}
       <div className="checkout-mobile-intro" aria-live="polite"><div><span>ÖDENECEK TOPLAM</span><strong>{hasUnknownPrice || commerceLoading || total === null ? "Hesaplanıyor" : formatPrice(total)}</strong></div><small>{shippingCampaignActive || freeShipping ? "Kargo ücretsiz" : "Kargo dahil toplam"} · 3D Secure kart veya havale</small><Link href="/kargo-iade">Teslimat ve iade koşulları →</Link></div>
       <div className="checkout-step"><span>01</span><div><h2>İletişim</h2><p className="checkout-field-intro">Sipariş bilgilendirmeleri ve teslimat için kullanılır.</p>
         <div className="form-grid checkout-field-grid">
-          <label>Ad <input required name="firstName" autoComplete="given-name" placeholder="Adınız"/></label>
-          <label>Soyad <input required name="lastName" autoComplete="family-name" placeholder="Soyadınız"/></label>
-          <label>E-posta <input required name="email" type="email" autoComplete="email" inputMode="email" placeholder="ornek@eposta.com"/></label>
-          <label>Telefon <input required name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={22} placeholder="05XX XXX XX XX" onBlur={e => { const phone = normaliseCheckoutPhone(e.currentTarget.value); if (phone) e.currentTarget.value = phone; }} aria-describedby="checkout-phone-hint"/></label>
+          <label>Ad <input required name="firstName" {...fieldAccessibility("firstName")} autoComplete="given-name" placeholder="Adınız"/></label>
+          <label>Soyad <input required name="lastName" {...fieldAccessibility("lastName")} autoComplete="family-name" placeholder="Soyadınız"/></label>
+          <label>E-posta <input required name="email" {...fieldAccessibility("email")} type="email" autoComplete="email" inputMode="email" placeholder="ornek@eposta.com"/></label>
+          <label>Telefon <input required name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={22} placeholder="05XX XXX XX XX" onBlur={e => { const phone = normaliseCheckoutPhone(e.currentTarget.value); if (phone) e.currentTarget.value = phone; }} {...fieldAccessibility("phone", "checkout-phone-hint")}/></label>
         </div>
         <p className="checkout-field-hint" id="checkout-phone-hint">Başına 0 veya +90 yazarak girebilirsiniz. Boşluklar otomatik düzeltilir.</p>
-        {invalidField && ["firstName","lastName","email","phone"].includes(invalidField) && <p className="checkout-field-alert" role="alert">{checkoutFieldMessages[invalidField]}</p>}
+        {invalidField && ["firstName","lastName","email","phone"].includes(invalidField) && <p className="checkout-field-alert" id={"checkout-field-error-" + invalidField} role="alert">{checkoutFieldMessages[invalidField]}</p>}
       </div></div>
       <div className="checkout-step"><span>02</span><div><h2>Teslimat adresi</h2>
         <div className="form-grid checkout-field-grid">
-          <label className="full">Açık adres <input required name="addressLine" autoComplete="street-address" placeholder="Mahalle, sokak, bina ve daire numarası"/></label>
-          <label>İl <input required name="city" autoComplete="address-level1" placeholder="İl"/></label>
-          <label>İlçe <input required name="district" autoComplete="address-level2" placeholder="İlçe"/></label>
+          <label className="full">Açık adres <input required name="addressLine" {...fieldAccessibility("addressLine")} autoComplete="street-address" placeholder="Mahalle, sokak, bina ve daire numarası"/></label>
+          <label>İl <input required name="city" {...fieldAccessibility("city")} autoComplete="address-level1" placeholder="İl"/></label>
+          <label>İlçe <input required name="district" {...fieldAccessibility("district")} autoComplete="address-level2" placeholder="İlçe"/></label>
           <label>Posta kodu <span className="checkout-optional">İsteğe bağlı</span><input name="postalCode" inputMode="numeric" autoComplete="postal-code" placeholder="Posta kodu"/></label>
           {signedIn && <label>Adres başlığı <span className="checkout-optional">İsteğe bağlı</span><input name="addressTitle" placeholder="Ev / İş"/></label>}
         </div>
         {signedIn && <label className="check-row checkout-save-details"><input name="saveProfile" type="checkbox" defaultChecked/> Telefonumu ve teslimat adresimi hesabıma kaydet</label>}
-        {invalidField && ["addressLine","city","district"].includes(invalidField) && <p className="checkout-field-alert" role="alert">{checkoutFieldMessages[invalidField]}</p>}
+        {invalidField && ["addressLine","city","district"].includes(invalidField) && <p className="checkout-field-alert" id={"checkout-field-error-" + invalidField} role="alert">{checkoutFieldMessages[invalidField]}</p>}
       </div></div>
-      <div className="checkout-step"><span>03</span><div><h2>Fatura</h2><div className="invoice-type-switch"><button type="button" className={invoiceType === "individual" ? "selected" : ""} onClick={() => setInvoiceType("individual")}>Bireysel</button><button type="button" className={invoiceType === "company" ? "selected" : ""} onClick={() => setInvoiceType("company")}>Kurumsal</button></div>{invoiceType === "company" && <div className="form-grid invoice-company-fields"><input required name="companyName" placeholder="Firma unvanı"/><input required name="taxOffice" placeholder="Vergi dairesi"/><input required name="taxNumber" placeholder="Vergi / T.C. no"/><input name="invoiceEmail" type="email" placeholder="E-fatura e-posta"/></div>}<label className="check-row"><input name="sameBilling" type="checkbox" defaultChecked/> Fatura adresi teslimat adresi ile aynı</label><p className="checkout-note">Fatura bilgileriniz siparişinizle birlikte kaydedilir.</p>{invalidField && ["companyName","taxOffice","taxNumber","invoiceEmail"].includes(invalidField) && <p className="checkout-field-alert" role="alert">{checkoutFieldMessages[invalidField]}</p>}</div></div>
+      <div className="checkout-step"><span>03</span><div><h2>Fatura</h2><div className="invoice-type-switch" role="group" aria-label="Fatura türü"><button type="button" aria-pressed={invoiceType === "individual"} className={invoiceType === "individual" ? "selected" : ""} onClick={() => { setInvoiceType("individual"); if (["companyName", "taxOffice", "taxNumber", "invoiceEmail"].includes(invalidField)) setInvalidField(""); }}>Bireysel</button><button type="button" aria-pressed={invoiceType === "company"} className={invoiceType === "company" ? "selected" : ""} onClick={() => setInvoiceType("company")}>Kurumsal</button></div>{invoiceType === "company" && <div className="form-grid checkout-field-grid invoice-company-fields"><label>Firma unvanı <input required name="companyName" {...fieldAccessibility("companyName")} placeholder="Firma unvanı"/></label><label>Vergi dairesi <input required name="taxOffice" {...fieldAccessibility("taxOffice")} placeholder="Vergi dairesi"/></label><label>Vergi / T.C. no <input required name="taxNumber" {...fieldAccessibility("taxNumber")} placeholder="Vergi / T.C. no"/></label><label>E-fatura e-posta <span className="checkout-optional">İsteğe bağlı</span> <input name="invoiceEmail" {...fieldAccessibility("invoiceEmail")} type="email" placeholder="E-fatura e-posta"/></label></div>}<label className="check-row"><input name="sameBilling" type="checkbox" defaultChecked/> Fatura adresi teslimat adresi ile aynı</label><p className="checkout-note">Fatura bilgileriniz siparişinizle birlikte kaydedilir.</p>{invalidField && ["companyName","taxOffice","taxNumber","invoiceEmail"].includes(invalidField) && <p className="checkout-field-alert" id={"checkout-field-error-" + invalidField} role="alert">{checkoutFieldMessages[invalidField]}</p>}</div></div>
       <div className="checkout-step payment-step"><span>04</span><div><h2>Ödeme yöntemi</h2>
         <p className="checkout-payment-help">Bilgilerinizi kontrol ettikten sonra ödeme yönteminize dokunun. Siparişiniz oluşturularak seçtiğiniz ödeme adımına geçilir.</p>
         <p className="checkout-payment-total"><span>Toplam</span><b>{hasUnknownPrice ? "—" : commerceLoading ? "Hesaplanıyor" : total === null ? "Kargo tutarı onayda" : formatPrice(total)}</b></p>
@@ -476,7 +480,7 @@ export default function CheckoutPage() {
       </div></div>
     </form>
     <aside className="checkout-summary premium-checkout-summary">
-      <div className="summary-kicker">SİPARİŞ ÖZETİ</div><h3>Ödemeniz</h3>
+      <div className="summary-kicker">SİPARİŞ ÖZETİ</div><h2 className="checkout-summary-heading">Ödemeniz</h2>
       {loading && cart.length > 0 ? <p>Sepet güncelleniyor...</p> : lines.length === 0 ? <p>Sepetiniz boş.</p> : lines.map(({ line, product }) => <div className="mini-product" key={line.slug + line.size + line.color}><img src={product.image} alt={product.name}/><p><b>{product.name}</b><br/><small>{line.qty} adet {line.size ? "· " + line.size : ""}{line.color ? " · " + line.color : ""}</small></p></div>)}
       <hr/>
       <p><span>Ara toplam</span><b>{hasUnknownPrice ? "Fiyat listesi bekleniyor" : formatPrice(subtotal)}</b></p>
