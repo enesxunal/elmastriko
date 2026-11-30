@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { toProductSeoSlug } from "@/lib/product-seo-slugs";
 import HomePageClient from "@/components/HomePageClient";
@@ -68,8 +69,8 @@ export default async function HomePage() {
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema) }}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(featuredProductsSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(featuredProductsSchema) }}/>
     <HomePageClient initialProducts={initialProducts}/>
   </>;
 }

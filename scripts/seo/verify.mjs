@@ -4,7 +4,7 @@ import ts from 'typescript';
 import assert from 'node:assert/strict';
 let products=[{slug:'test-product',gender:'kadin',product_type:'Hırka',updated_at:'2026-10-20T12:00:00Z'},{slug:'men-product',gender:'erkek',product_type:'Kazak',updated_at:'2026-10-20T12:00:00Z'}],posts=[],failed=false;
 const client={from:table=>({select(){return this;},async eq(){return {data:table==='products'?products:posts,error:failed?{code:'unavailable'}:null};}})};
-function load(file){const exports={};const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;vm.runInNewContext(`(function(require,exports){${js}\n})`,{})(name=>name.includes('supabase/public')?{createPublicClient:()=>client}:name.includes('editorial-content')?{editorialPosts:[{slug:'test-guide',updated_at:'2026-10-20T12:00:00Z'}]}:{},exports);return exports;}
+function load(file){const exports={};const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;vm.runInNewContext(`(function(require,exports){${js}\n})`,{})(name=>name.includes('product-seo-slugs')?load('src/lib/product-seo-slugs.ts'):name.includes('supabase/public')?{createPublicClient:()=>client}:name.includes('editorial-content')?{editorialPosts:[{slug:'test-guide',updated_at:'2026-10-20T12:00:00Z'}]}:{},exports);return exports;}
 const sitemap=load('src/app/sitemap.ts');assert.equal(sitemap.dynamic,'force-dynamic');
 let rows=await sitemap.default(),urls=rows.map(r=>r.url);
 for(const p of ['/kadin/yeni-gelenler','/erkek/yeni-gelenler','/urun/test-product','/urun/men-product','/blog/test-guide'])assert.ok(urls.includes('https://www.elmastriko.com'+p));

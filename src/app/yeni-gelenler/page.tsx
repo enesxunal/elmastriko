@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { toProductSeoSlug } from "@/lib/product-seo-slugs";
 import Link from "next/link";
@@ -61,8 +62,8 @@ export default async function NewPage({ searchParams }: { searchParams: Promise<
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(collectionSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(collectionSchema)}}/>
     <StoreHeader/>
     <main className="listing-page">
       <div className="simple-title"><span>ELMAS TRİKO / 2026</span><h1>Yeni Gelen Triko Modelleri</h1><p>Yeni sezon kadın ve erkek triko, hırka, kazak ve takım modellerini keşfedin.</p></div>

@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import StoreHeader from "@/components/StoreHeader";
 import StoreFooter from "@/components/StoreFooter";
@@ -39,8 +40,8 @@ export default function AboutPage() {
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(aboutSchema)}}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(aboutSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbSchema)}}/>
     <StoreHeader/>
     <main className="content-page">
       <section className="content-hero"><span>ELMAS TRİKO</span><h1>Elmas Triko hakkında.</h1><p>Kadın ve erkek koleksiyonlarında güncel form, desen ve günlük kullanım odağını bir araya getiren Elmas Triko; resmi online mağazasında aynı yalın ve güçlü marka dilini sürdürüyor.</p></section>

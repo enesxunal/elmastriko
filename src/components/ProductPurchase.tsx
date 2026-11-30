@@ -11,10 +11,10 @@ import { useStore } from "./StoreProvider";
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { trackProductView, trackCartAddition } from "@/lib/commerce-tracking";
 
-export default function ProductPurchase({ product, selectedColor, onColorChange }: { product: Product; selectedColor?: string; onColorChange?: (color: string) => void }) {
+export default function ProductPurchase({ product, initialVariantId, selectedColor, onColorChange }: { product: Product; initialVariantId?: string; selectedColor?: string; onColorChange?: (color: string) => void }) {
   const { shippingCampaignActive, shippingFee, freeShippingThreshold, loading: shippingLoading } = useCommerceSettings();
   const { addToCart, favorites, toggleFavorite } = useStore();
-  const initialVariant = product.variants?.find(variant => variant.available > 0) || product.variants?.[0];
+  const initialVariant = product.variants?.find(variant => variant.id === initialVariantId) || product.variants?.find(variant => variant.available > 0) || product.variants?.[0];
   const [size, setSize] = useState(initialVariant?.size || product.sizes[0] || "");
   const [internalColor, setInternalColor] = useState(initialVariant?.color || product.colors[0] || "");
   const color = selectedColor ?? internalColor;

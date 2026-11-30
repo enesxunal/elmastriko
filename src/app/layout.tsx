@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { StoreProvider } from "@/components/StoreProvider";
@@ -92,8 +93,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       gtag('js', new Date());
       gtag('config', 'G-VSQ8W1YG0W');
     `}</Script>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(organization)}}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(website)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(organization)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(website)}}/>
     <MetaPageView/>
     <AnalyticsTracker/>
     <InfluencerReferralCapture/>

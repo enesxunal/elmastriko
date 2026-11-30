@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { toProductSeoSlug } from "@/lib/product-seo-slugs";
 import Link from "next/link";
@@ -113,8 +114,8 @@ export default async function WomenTypePage({ params }: { params: Promise<{ type
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(collectionSchema) }}/>
     <StoreHeader/>
     <main className="listing-page">
       <div className="listing-hero women-listing"><img className="listing-hero-media" src="/images/category-women.webp" alt="" loading="eager" fetchPriority="high"/>

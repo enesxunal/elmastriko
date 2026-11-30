@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import StoreHeader from "@/components/StoreHeader";
@@ -68,8 +69,8 @@ export default async function BlogPage() {
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(blogSchema)}}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(blogSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbSchema)}}/>
     <StoreHeader/>
     <main className="blog-page seo-blog-page">
       <section className="content-hero blog-hero">

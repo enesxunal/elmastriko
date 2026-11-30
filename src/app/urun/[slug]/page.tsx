@@ -1,3 +1,5 @@
+import { jsonLd } from "@/lib/json-ld";
+import { offerPrice, requestedVariant, variantLandingPath, variantImageUrls } from "@/lib/product-offer-seo";
 import type { Metadata } from "next";
 import { toCatalogProductSlug, toProductSeoSlug } from "@/lib/product-seo-slugs";
 import { notFound } from "next/navigation";
@@ -51,29 +53,32 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ variant?: string | string[] }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(toCatalogProductSlug(slug));
   if (!product) notFound();
 
+  const initialVariant = requestedVariant(product, (await searchParams).variant);
+  const now = Date.now();
   const related = (await getProducts({ gender: product.category })).filter(p => p.slug !== product.slug).slice(0, 4);
   const inStock = product.variants?.length ? product.variants.some(variant => variant.available > 0) : undefined;
   const absoluteImages = product.images.map(src => src.startsWith("http") ? src : siteUrl + src);
   const variantSchemas = (product.variants || []).map(variant => ({
     "@type": "Product",
     name: [product.name, variant.color, variant.size].filter(Boolean).join(" - "),
-    sku: variant.sku || undefined,
+    sku: variant.sku || variant.id,
+    "@id": `${siteUrl}${variantLandingPath(product.slug, variant.id)}#product`,
     color: variant.color || undefined,
     size: variant.size || undefined,
-    image: absoluteImages,
+    image: variantImageUrls(product, variant).map(src => src.startsWith("http") ? src : siteUrl + src),
     brand: { "@type": "Brand", name: "Elmas Triko" },
     isVariantOf: { "@id": `${siteUrl}/urun/${toProductSeoSlug(product.slug)}#product` },
     audience: { "@type": "PeopleAudience", suggestedGender: product.category === "kadin" ? "female" : "male" },
     offers: {
       "@type": "Offer",
-      url: `${siteUrl}/urun/${toProductSeoSlug(product.slug)}`,
+      url: `${siteUrl}${variantLandingPath(product.slug, variant.id)}`,
       priceCurrency: "TRY",
-      price: variant.price ?? product.price ?? undefined,
+      price: offerPrice(product.slug, variant.price ?? product.price, now) ?? undefined,
       availability: variant.available > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${siteUrl}/#organization` },
@@ -118,7 +123,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         "@type": "Offer",
         url: `${siteUrl}/urun/${toProductSeoSlug(product.slug)}`,
         priceCurrency: "TRY",
-        price: product.price,
+        price: offerPrice(product.slug, product.price, now) ?? undefined,
         seller: { "@id": `${siteUrl}/#organization` },
         itemCondition: "https://schema.org/NewCondition",
         ...(inStock !== undefined ? {
@@ -139,11 +144,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productSchema) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}/>
     <StoreHeader/>
     <main className="product-page">
-      <ProductDetailClient product={product}/>
+      <ProductDetailClient key={initialVariant?.id || product.slug} product={product} initialVariantId={initialVariant?.id}/>
     </main>
     <section className="product-seo-copy" aria-labelledby="product-seo-heading">
       <span>ELMAS TRİKO ÜRÜN DETAYI</span>

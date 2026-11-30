@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -109,9 +110,9 @@ export default async function BlogDetail({params}:{params:Promise<{slug:string}>
   const related=editorialPosts.filter(item=>item.slug!==post.slug && (item.category===category || category==="Elmas Journal")).slice(0,3);
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(articleSchema)}}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>
-    {faqSchema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(articleSchema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbSchema)}}/>
+    {faqSchema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(faqSchema)}}/>}
     <StoreHeader/>
     <main className="article-page seo-article-page">
       <header className="article-hero">
