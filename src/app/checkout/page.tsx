@@ -1,5 +1,6 @@
 "use client";
 import { checkoutAttemptId, trackCheckoutProgress } from "@/lib/checkout-diagnostics-client";
+import { bestGiftPromotion } from "@/lib/four-product-gift";
 import { blackFridayDiscount, isBlackFridayActive } from "@/lib/black-friday";
 import { CHECKOUT_FIELDS, type CheckoutField } from "@/lib/checkout-diagnostics";
 import { trackCheckoutStart } from "@/lib/commerce-tracking";
@@ -112,7 +113,9 @@ export default function CheckoutPage() {
   const hasUnknownPrice = lines.some(x => x.unitPrice === null);
   const subtotal = lines.reduce((sum, x) => sum + ((x.unitPrice || 0) * x.line.qty), 0);
   const blackFriday = isBlackFridayActive();
-  const discount = blackFriday ? blackFridayDiscount(subtotal) : coupon ? Math.round(subtotal * coupon.percent) / 100 : 0;
+  const promotion = bestGiftPromotion(lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice })));
+  const gift = blackFriday ? 0 : promotion.amount;
+  const discount = blackFriday ? blackFridayDiscount(subtotal) : gift + (coupon ? Math.round((subtotal - gift) * coupon.percent) / 100 : 0);
   const discountedSubtotal = subtotal - discount;
   const freeShipping = discountedSubtotal >= freeShippingThreshold;
   const effectiveShippingFee = lines.length === 0 ? 0 : freeShipping ? 0 : shippingFee;
@@ -475,7 +478,8 @@ export default function CheckoutPage() {
       <p><span>Ara toplam</span><b>{hasUnknownPrice ? "Fiyat listesi bekleniyor" : formatPrice(subtotal)}</b></p>
       {!blackFriday && <div className="affiliate-checkout-promo"><label htmlFor="affiliate-promo-code">İndirim kodu</label><div><input id="affiliate-promo-code" type="text" autoComplete="off" placeholder="İndirim kodu" value={couponInput} onChange={e=>{setCouponInput(e.target.value.toUpperCase());if (coupon?.code!==e.target.value.toUpperCase()){setCoupon(null);setCouponMessage("");}}}/><button type="button" onClick={applyCoupon} disabled={couponLoading}>{couponLoading?"Kontrol ediliyor":"Uygula"}</button></div>{couponMessage&&<small role="status">{couponMessage}</small>}{coupon&&<button type="button" className="affiliate-promo-clear" onClick={()=>{setCoupon(null);setCouponInput("");setCouponMessage("İndirim kaldırıldı.");void fetch("/api/influencer/clear",{method:"POST"}).catch(()=>undefined)}}>Kodu kaldır</button>}</div>}
       {blackFriday && <p><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(discount)}</b></p>}
-      {!blackFriday && coupon&&<p><span>{coupon.code} indirimi (%{coupon.percent})</span><b>-{formatPrice(discount)}</b></p>}
+      {gift > 0 && <p><span>{promotion.label}</span><b>-{formatPrice(gift)}</b></p>}
+      {!blackFriday && coupon&&<p><span>{coupon.code} indirimi (%{coupon.percent})</span><b>-{formatPrice(discount-gift)}</b></p>}
       <p><span>Kargo</span><b>{commerceLoading ? "Hesaplanıyor" : freeShipping ? "Ücretsiz" : hasUnknownPrice ? "Hesaplanacak" : effectiveShippingFee === null ? "Kargo tutarı onayda" : formatPrice(effectiveShippingFee)}</b></p>
       <p className="checkout-grand-total"><span>Toplam</span><b>{hasUnknownPrice ? "—" : commerceLoading ? "Hesaplanıyor" : total === null ? "Kargo tutarı onayda" : formatPrice(total)}</b></p>
       <div className="checkout-trust">

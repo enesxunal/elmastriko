@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import { toProductSeoSlug } from "@/lib/product-seo-slugs";
+import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 
 import AgencySignature from "./AgencySignature";
@@ -130,7 +131,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
             <article className={"product-card product-" + (i + 1)} key={product.name}>
               <a href={"/urun/" + toProductSeoSlug(product.slug)} className="product-image-wrap">
                 <img src={product.image} alt={product.name} />
-                <span className="product-badge">{product.badge || "Yeni"}</span>
+                <span className="product-badge">{!isBlackFridayActive() && FLOWER_CARDIGAN_SLUGS.has(product.slug) ? "1 ALANA 1 BEDAVA" : product.badge || "Yeni"}</span>
                 <span className="quick-add"><ArrowRight size={16}/> Ürünü incele</span>
               </a>
               <div className="product-info">

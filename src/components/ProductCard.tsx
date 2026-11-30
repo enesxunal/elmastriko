@@ -6,6 +6,7 @@ import { toProductSeoSlug } from "@/lib/product-seo-slugs";
 import { Check, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Product, formatPrice } from "@/lib/catalog";
+import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import FavoriteButton from "./FavoriteButton";
 import { useStore } from "./StoreProvider";
@@ -32,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
   return <article className="catalog-card">
     <Link href={"/urun/" + toProductSeoSlug(product.slug)} className="catalog-card-image">
       <img src={product.image} alt={`Elmas Triko ${product.name}`}/>
-      {isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : product.badge && <span>{product.badge}</span>}
+      {isBlackFridayActive() ? <span>BLACK FRIDAY -%25</span> : FLOWER_CARDIGAN_SLUGS.has(product.slug) ? <span>1 ALANA 1 BEDAVA</span> : product.badge && <span>{product.badge}</span>}
     </Link>
     <div className="catalog-card-info">
       <div><Link href={"/urun/" + toProductSeoSlug(product.slug)}><h3>{product.name}</h3></Link><p>{product.colors[0]}</p></div>

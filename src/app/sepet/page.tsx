@@ -1,5 +1,6 @@
 "use client";
 
+import { bestGiftPromotion } from "@/lib/four-product-gift";
 import { trackCartAddition } from "@/lib/commerce-tracking";
 import { blackFridayDiscount, blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import StoreHeader from "@/components/StoreHeader";
@@ -20,7 +21,9 @@ export default function CartPage() {
   const hasUnknownPrice = lines.some(x => x.unitPrice === null);
   const subtotal = lines.reduce((sum, x) => sum + ((x.unitPrice || 0) * x.line.qty), 0);
   const blackFriday = isBlackFridayActive();
-  const discount = blackFriday ? blackFridayDiscount(subtotal) : 0;
+  const promotion = bestGiftPromotion(lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice })));
+  const gift = blackFriday ? 0 : promotion.amount;
+  const discount = blackFriday ? blackFridayDiscount(subtotal) : gift;
   const discountedSubtotal = subtotal - discount;
   const freeShipping = discountedSubtotal >= freeShippingThreshold;
   const effectiveShippingFee = lines.length === 0 ? 0 : freeShipping ? 0 : shippingFee;
@@ -48,6 +51,7 @@ export default function CartPage() {
       <aside className="cart-summary premium-cart-summary">
         <div className="summary-kicker">SİPARİŞ ÖZETİ</div><h2>Toplamınız</h2>
         <div><span>Ara toplam</span><b>{hasUnknownPrice ? "Fiyat listesi bekleniyor" : formatPrice(subtotal)}</b></div>
+        {gift > 0 && <div><span>{promotion.label}</span><b>-{formatPrice(gift)}</b></div>}
         {blackFriday && <div><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(discount)}</b></div>}
         <div><span>Kargo</span><b>{commerceLoading ? "Hesaplanıyor" : freeShipping ? "Ücretsiz" : hasUnknownPrice ? "Hesaplanacak" : effectiveShippingFee === null ? "Kargo tutarı onayda" : formatPrice(effectiveShippingFee)}</b></div>
         <div className="summary-total"><span>Toplam</span><b>{hasUnknownPrice || total === null ? "—" : formatPrice(total)}</b></div>
