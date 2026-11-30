@@ -21,6 +21,8 @@ import { normaliseCheckoutPhone, checkoutFieldMessages } from "@/lib/checkout-ph
 type CreatedOrder = {
   orderId: string;
   orderNo: string;
+  grandTotal?: number;
+  shippingFee?: number;
 };
 
 type PaymentStart = {
@@ -166,7 +168,7 @@ export default function CheckoutPage() {
   }
 
   const checkoutSent=useRef(false);
-  useEffect(() => { if (!loading && !commerceLoading && lines.length && !checkoutSent.current) { checkoutSent.current = true; trackCheckoutStart(lines); } }, [loading, commerceLoading, lines]);
+  useEffect(() => { if (!loading && !commerceLoading && lines.length && !checkoutSent.current) { checkoutSent.current = true; trackCheckoutStart(lines,discountedSubtotal); } }, [loading, commerceLoading, lines, discountedSubtotal]);
 
   useEffect(() => {
     if (!paymentSuccess) return;
@@ -259,7 +261,7 @@ export default function CheckoutPage() {
       }
 
       const sameBilling = form.get("sameBilling") === "on";
-      const eventCart=gaCart(lines);
+      const eventCart=gaCart(lines,discountedSubtotal);
       gaEvent("add_shipping_info",{...eventCart,shipping_tier:"standard"});
       gaEvent("add_payment_info",{...eventCart,payment_type:selectedPaymentMethod === "eft" ? "bank_transfer" : "card"});
       const analytics = analyticsOrderContext();
@@ -316,8 +318,8 @@ export default function CheckoutPage() {
       }
 
       failureStage = "payment_session_failed";
-      if (selectedPaymentMethod === "card" && orderBody.orderNo) {
-        try { sessionStorage.setItem("elmas_ga_purchase_"+orderBody.orderNo,JSON.stringify({...eventCart,transaction_id:orderBody.orderNo})); } catch { /* Storage restrictions must not block payment. */ }
+      if (selectedPaymentMethod === "card" && orderBody.orderNo && analytics && typeof orderBody.grandTotal === "number" && typeof orderBody.shippingFee === "number" && Number.isFinite(orderBody.grandTotal) && Number.isFinite(orderBody.shippingFee) && orderBody.shippingFee >= 0 && orderBody.grandTotal >= orderBody.shippingFee) {
+        try { sessionStorage.setItem("elmas_ga_purchase_"+orderBody.orderNo,JSON.stringify({...gaCart(lines,orderBody.grandTotal-orderBody.shippingFee),shipping:orderBody.shippingFee,transaction_id:orderBody.orderNo})); } catch { /* Storage restrictions must not block payment. */ }
       }
 
       if (selectedPaymentMethod === "eft") {

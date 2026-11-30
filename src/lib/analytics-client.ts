@@ -41,6 +41,7 @@ function takeBatch(){
 }
 export async function flushAnalytics(beacon=false):Promise<void>{
   if(typeof window==="undefined")return;
+  if(!analyticsAllowed()){queue=[];if(scheduled){clearTimeout(scheduled);scheduled=undefined;}return;}
   if(scheduled){clearTimeout(scheduled);scheduled=undefined;}
   if(beacon){let batch;while((batch=takeBatch())){
     const body=JSON.stringify(batch.payload);let accepted=false;

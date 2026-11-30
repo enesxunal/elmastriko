@@ -40,7 +40,7 @@ export default function OrderSuccessContent({ orderNo }: { orderNo: string }) {
           return;
         }
 
-        gaEvent("purchase", payload);
+        if (!gaEvent("purchase", payload)) { localStorage.removeItem(claimKey); return; }
         localStorage.setItem(paidKey, "1");
         sessionStorage.removeItem(key);
         localStorage.removeItem(claimKey);

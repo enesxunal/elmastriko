@@ -1,6 +1,5 @@
 import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
-import Script from "next/script";
 import { StoreProvider } from "@/components/StoreProvider";
 import ShippingCampaignPopup from "@/components/ShippingCampaignPopup";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -90,13 +89,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   };
 
   return <html lang="tr"><body>
-    <Script src="https://www.googletagmanager.com/gtag/js?id=G-VSQ8W1YG0W" strategy="afterInteractive" />
-    <Script id="google-analytics-init" strategy="afterInteractive">{`
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-VSQ8W1YG0W');
-    `}</Script>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(organization)}}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(website)}}/>
     <MetaPageView/>

@@ -32,7 +32,7 @@ export default function CartPage() {
   const remaining = Math.max(0, freeShippingThreshold - discountedSubtotal);
   const total = effectiveShippingFee === null ? null : discountedSubtotal + effectiveShippingFee;
   const sentView = useRef(false);
-  useEffect(() => { if (!loading && lines.length && !sentView.current) {sentView.current=true;gaEvent("view_cart",gaCart(lines));} },[loading,lines]);
+  useEffect(() => { if (!loading && lines.length && !sentView.current) {sentView.current=true;gaEvent("view_cart",gaCart(lines,discountedSubtotal));} },[loading,lines,discountedSubtotal]);
 
   return <><StoreHeader/><main className="cart-page">
     <div className="simple-title cart-title"><div><span>ALIŞVERİŞ</span><h1>Sepet</h1></div><p>{lines.length ? lines.reduce((sum,row)=>sum+row.line.qty,0) + " ürün seçtiniz. Siparişinizi gözden geçirip güvenli ödeme adımına geçebilirsiniz." : "Sepetinizdeki ürünler burada görünecek."}</p></div>

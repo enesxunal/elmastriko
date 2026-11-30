@@ -78,7 +78,7 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
     );
   };
 
-  useEffect(() => { trackProductView(product); }, [product]);
+  useEffect(() => { trackProductView(product, initialVariant?.color || product.colors[0], initialVariant?.size || product.sizes[0]); }, [product, initialVariant]);
 
   async function handleAddToCart() {
     if (outOfStock || product.price === null || checkingStock) return;
