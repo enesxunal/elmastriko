@@ -107,7 +107,7 @@ export default function StoreHeader() {
                   <Link href="/kadin">Tüm Kadın</Link>
                 </div>
                 <Link className="mega-editorial" href="/kadin">
-                  <img src="/images/category-women.webp" alt="Kadın koleksiyonu"/>
+                  <img src="/images/category-women.webp" alt="Kadın koleksiyonu" loading="lazy" decoding="async" fetchPriority="low"/>
                   <div><span>Yeni sezon</span><strong>Kadın / 2026</strong><b>Keşfet <ArrowRight size={14}/></b></div>
                 </Link>
               </div>
@@ -130,7 +130,7 @@ export default function StoreHeader() {
                   <Link href="/erkek">Tüm Erkek</Link>
                 </div>
                 <Link className="mega-editorial" href="/erkek">
-                  <img src="/images/elmas-triko-erkek-krem-polo.webp" alt="Erkek koleksiyonu"/>
+                  <img src="/images/elmas-triko-erkek-krem-polo.webp" alt="Erkek koleksiyonu" loading="lazy" decoding="async" fetchPriority="low"/>
                   <div><span>Yeni sezon</span><strong>Erkek / 2026</strong><b>Keşfet <ArrowRight size={14}/></b></div>
                 </Link>
               </div>

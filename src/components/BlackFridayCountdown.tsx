@@ -7,10 +7,19 @@ import { BLACK_FRIDAY_END_MS, isBlackFridayActive } from "@/lib/black-friday";
 export default function BlackFridayCountdown() {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    const update = () => setNow(Date.now());
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    let timer: number | undefined;
+    const update = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= BLACK_FRIDAY_END_MS && timer !== undefined) { window.clearInterval(timer); timer = undefined; }
+    };
+    const resume = () => {
+      update();
+      if (Date.now() < BLACK_FRIDAY_END_MS && timer === undefined) timer = window.setInterval(update, 1000);
+    };
+    resume();
+    window.addEventListener("focus", resume);
+    return () => { if (timer !== undefined) window.clearInterval(timer); window.removeEventListener("focus", resume); };
   }, []);
 
   // No misleading campaign after expiry, including on pages left open.
