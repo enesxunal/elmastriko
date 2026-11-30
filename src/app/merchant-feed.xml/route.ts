@@ -1,7 +1,7 @@
 import { offerPrice, variantLandingPath } from "@/lib/product-offer-seo";
-import { isBlackFridayActive, BLACK_FRIDAY_START_MS, BLACK_FRIDAY_END_MS } from "@/lib/black-friday";
+import { BLACK_FRIDAY_START_MS, BLACK_FRIDAY_END_MS } from "@/lib/black-friday";
 import { createPublicClient } from "@/lib/supabase/public";
-import { isShippingCampaignActive } from "@/lib/shipping-campaign";
+import { hasUnconditionalFreeShipping } from "@/lib/merchant-shipping";
 import { getProducts } from "@/lib/catalog-db";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +29,9 @@ function money(value: number) {
 export async function GET() {
   const now = Date.now();
   const [products, { data: commerce, error: commerceError }] = await Promise.all([getProducts(), createPublicClient().from("site_settings").select("value").eq("key", "commerce").maybeSingle()]);
-  const settings = commerce?.value as { shippingFee?: unknown; freeShippingThreshold?: unknown } | null;
-  const permanentFree = !commerceError && settings?.shippingFee === 0 && settings?.freeShippingThreshold === 0;
+  const settings = commerceError ? null : commerce?.value;
   const items: string[] = [];
-  const shipping = (permanentFree || isBlackFridayActive(now) || isShippingCampaignActive(now)) ? "<g:shipping><g:country>TR</g:country><g:service>Standart kargo</g:service><g:price>0.00 TRY</g:price></g:shipping>" : "";
+  const shipping = hasUnconditionalFreeShipping(settings, now) ? "<g:shipping><g:country>TR</g:country><g:service>Standart kargo</g:service><g:price>0.00 TRY</g:price></g:shipping>" : "";
 
   for (const product of products) {
     if (product.price === null) continue;

@@ -59,6 +59,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     brand:{ "@type":"Brand", name:"Elmas Triko" },
     email:"mailto:destek@elmastriko.com",
     areaServed:"TR",
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      merchantReturnLink: `${siteUrl}/kargo-iade`,
+    },
     contactPoint:{ "@type":"ContactPoint", contactType:"customer service", email:"destek@elmastriko.com", availableLanguage:["tr"] },
     sameAs:["https://www.instagram.com/elmas_triko/"],
     address:{

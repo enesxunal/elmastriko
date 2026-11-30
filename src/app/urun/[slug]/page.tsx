@@ -1,3 +1,5 @@
+import { merchantShippingDetails } from "@/lib/merchant-shipping";
+import { createPublicClient } from "@/lib/supabase/public";
 import { productMetadata } from "@/lib/product-metadata";
 import { jsonLd } from "@/lib/json-ld";
 import { offerPrice, requestedVariant, variantLandingPath, variantImageUrls } from "@/lib/product-offer-seo";
@@ -44,7 +46,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
   const initialVariant = requestedVariant(product, (await searchParams).variant);
   const now = Date.now();
-  const related = (await getProducts({ gender: product.category })).filter(p => p.slug !== product.slug).slice(0, 4);
+  const [relatedProducts, commerce] = await Promise.all([
+    getProducts({ gender: product.category }),
+    createPublicClient().from("site_settings").select("value").eq("key", "commerce").maybeSingle(),
+  ]);
+  const related = relatedProducts.filter(p => p.slug !== product.slug).slice(0, 4);
+  const shippingDetails = merchantShippingDetails(commerce.error ? null : commerce.data?.value, now);
   const inStock = product.variants?.length ? product.variants.some(variant => variant.available > 0) : undefined;
   const absoluteImages = product.images.map(src => src.startsWith("http") ? src : siteUrl + src);
   const variantSchemas = (product.variants || []).map(variant => ({
@@ -66,6 +73,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
       availability: variant.available > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${siteUrl}/#organization` },
+      shippingDetails,
     },
   }));
 
@@ -109,6 +117,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         priceCurrency: "TRY",
         price: offerPrice(product.slug, product.price, now) ?? undefined,
         seller: { "@id": `${siteUrl}/#organization` },
+      shippingDetails,
         itemCondition: "https://schema.org/NewCondition",
         ...(inStock !== undefined ? {
           availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
