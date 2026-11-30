@@ -53,7 +53,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
       <StoreHeader/>
 
       <section className="hero">
-        <div className="hero-media" />
+        <img className="hero-media" src="/images/hero-banner.webp" alt="" fetchPriority="high" loading="eager"/>
         <div className="hero-overlay" />
         <div className="hero-mark">ET</div>
         <div className="hero-index">01 — 04</div>
@@ -101,13 +101,13 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
 
       <section className="gender-stage" id="koleksiyon">
         <a className="gender-card women" id="kadin" href="/kadin">
-          <img src="/images/category-women.webp" alt="Kadın koleksiyonu" />
+          <img loading="lazy" decoding="async" src="/images/category-women.webp" alt="Kadın koleksiyonu" />
           <div className="gender-overlay" />
           <div className="gender-top"><span>01</span><span>WOMEN</span></div>
           <div className="gender-bottom"><h3>Kadın</h3><span>Koleksiyonu keşfet <ArrowRight size={16}/></span></div>
         </a>
         <a className="gender-card men" id="erkek" href="/erkek">
-          <img src="/images/elmas-triko-erkek-krem-polo.webp" alt="Erkek koleksiyonu" />
+          <img loading="lazy" decoding="async" src="/images/elmas-triko-erkek-krem-polo.webp" alt="Erkek koleksiyonu" />
           <div className="gender-overlay" />
           <div className="gender-top"><span>02</span><span>MEN</span></div>
           <div className="gender-bottom"><h3>Erkek</h3><span>Koleksiyonu keşfet <ArrowRight size={16}/></span></div>
@@ -130,7 +130,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
           {products.map((product, i) => (
             <article className={"product-card product-" + (i + 1)} key={product.name}>
               <a href={"/urun/" + toProductSeoSlug(product.slug)} className="product-image-wrap">
-                <img src={product.image} alt={product.name} />
+                <img loading="lazy" decoding="async" src={product.image} alt={product.name} />
                 <span className="product-badge">{FLOWER_CARDIGAN_SLUGS.has(product.slug) ? "1 ALANA 1 BEDAVA" : product.badge || "Yeni"}</span>
                 <span className="quick-add"><ArrowRight size={16}/> Ürünü incele</span>
               </a>
@@ -158,7 +158,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
           <a href="/kadin" className="text-link">Kadın koleksiyonunu keşfet <ArrowRight size={16}/></a>
         </div>
         <div className="signature-visual">
-          <img src="/images/signature-knit.webp" alt="Elmas Triko desen seçkisi"/>
+          <img loading="lazy" decoding="async" src="/images/signature-knit.webp" alt="Elmas Triko desen seçkisi"/>
           <Image className="signature-emblem" src="/favicon.png" alt="" width={260} height={260}/>
           <span className="vertical-type">ELMAS TRİKO · ISTANBUL</span>
         </div>
@@ -172,7 +172,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
         <div className="edits-grid">
           {edits.map((edit, i) => (
             <a className={"edit-card edit-" + (i + 1)} href={edit.href} key={edit.title}>
-              <img src={edit.image} alt={edit.title}/>
+              <img loading="lazy" decoding="async" src={edit.image} alt={edit.title}/>
               <div className="edit-shade"/>
               <span>{edit.eyebrow}</span>
               <h3>{edit.title}</h3>
@@ -194,7 +194,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
           <a href="https://www.instagram.com/elmas_triko/" target="_blank" rel="noreferrer">Instagram’da takip et <ArrowRight size={15}/></a>
         </div>
         <div className="social-grid">
-          {social.map((src, i) => <a href="https://www.instagram.com/elmas_triko/" target="_blank" rel="noreferrer" key={src}><img src={src} alt={"Elmas Triko stil " + (i+1)}/><span><Camera size={18}/></span></a>)}
+          {social.map((src, i) => <a href="https://www.instagram.com/elmas_triko/" target="_blank" rel="noreferrer" key={src}><img loading="lazy" decoding="async" src={src} alt={"Elmas Triko stil " + (i+1)}/><span><Camera size={18}/></span></a>)}
         </div>
       </section>
 
