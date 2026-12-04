@@ -61,7 +61,7 @@ export default async function SettingsAdmin({searchParams}:{searchParams:Promise
   const defaultSizes=["S","M","L","XL","XXL"];
   const colors=Array.isArray(productOptions.colors)&&productOptions.colors.length?productOptions.colors:defaultColors;
   const sizes=Array.isArray(productOptions.sizes)&&productOptions.sizes.length?productOptions.sizes:defaultSizes;
-  const advanced=settings?.filter(x=>!["seo","contact","product_options","mail_sales","mail_support"].includes(x.key))||[];
+  const advanced=settings?.filter(x=>!["seo","contact","product_options","mail_sales","mail_support","commerce"].includes(x.key))||[];
   const sales=(find("mail_sales")||undefined) as MailSetting|undefined;
   const support=(find("mail_support")||undefined) as MailSetting|undefined;
 

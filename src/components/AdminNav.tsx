@@ -9,6 +9,7 @@ const items = [
   ["/yonetim", "Genel Bakış", Gauge],
   ["/yonetim/istatistikler", "İstatistikler", BarChart3],
   ["/yonetim/urunler", "Ürünler", Boxes],
+  ["/yonetim/kampanyalar", "Kampanyalar", Tag],
   ["/yonetim/stok", "Stok", PackageSearch],
   ["/yonetim/siparisler", "Siparişler", ShoppingCart],
   ["/yonetim/kullanicilar", "Müşteriler", Users],

@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
+import { useCommerceSettings } from "@/hooks/useCommerceSettings";
 import { toProductSeoSlug } from "@/lib/product-seo-slugs";
+import { campaignProductLabels } from "@/lib/store-campaigns";
 import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 
@@ -17,6 +19,7 @@ import { useState } from "react";
 
 type HomeProduct = {
   slug: string;
+  categoryId?: string | null;
   name: string;
   price: number | null;
   image: string;
@@ -47,6 +50,8 @@ const social = [
 ];
 
 export default function Home({ initialProducts = [] }: { initialProducts?: HomeProduct[] }) {
+  const {campaigns,loading,failed}=useCommerceSettings();
+  const legacy=!loading&&!failed&&campaigns===null;
   const [products] = useState<HomeProduct[]>(initialProducts);
 
   return (
@@ -132,7 +137,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
             <article className={"product-card product-" + (i + 1)} key={product.name}>
               <a href={"/urun/" + toProductSeoSlug(product.slug)} className="product-image-wrap">
                 <ResponsiveProductImage src={product.image} alt={product.name} sizes="(max-width: 768px) 50vw, 25vw"/>
-                <span className="product-badge">{FLOWER_CARDIGAN_SLUGS.has(product.slug) ? "1 ALANA 1 BEDAVA" : product.badge || "Yeni"}</span>
+                <span className="product-badge">{campaignProductLabels(campaigns,product).length ? "Sepette kampanya" : legacy && FLOWER_CARDIGAN_SLUGS.has(product.slug) ? "1 ALANA 1 BEDAVA" : product.badge || "Yeni"}</span>
                 <span className="quick-add"><ArrowRight size={16}/> Ürünü incele</span>
               </a>
               <div className="product-info">
@@ -141,7 +146,7 @@ export default function Home({ initialProducts = [] }: { initialProducts?: HomeP
                   <p>{product.colors?.length ? product.colors.join(" / ") : "Elmas Triko"}</p>
                 </div>
                 <div className="price-row">
-                  <span className="bf-sale-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && product.price !== null ? <><del>{displayPrice(product.price)}</del><strong>{displayPrice(blackFridayPrice(product.price))}</strong></> : <strong>{displayPrice(product.price)}</strong>}</span>
+                  <span className="bf-sale-price">{legacy && isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && product.price !== null ? <><del>{displayPrice(product.price)}</del><strong>{displayPrice(blackFridayPrice(product.price))}</strong></> : <strong>{displayPrice(product.price)}</strong>}</span>
                   <FavoriteButton slug={product.slug}/>
                 </div>
               </div>

@@ -31,6 +31,7 @@ export default async function HomePage() {
   const products = await getProducts();
   const initialProducts = products.slice(0, 4).map(product => ({
     slug: product.slug,
+    categoryId: product.categoryId,
     name: product.name,
     price: product.price,
     image: product.image,

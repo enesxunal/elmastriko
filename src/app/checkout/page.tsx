@@ -1,5 +1,6 @@
 "use client";
 import { checkoutAttemptId, trackCheckoutProgress } from "@/lib/checkout-diagnostics-client";
+import { bestCampaign } from "@/lib/store-campaigns";
 import { bestGiftPromotion, concurrentCampaignDiscount } from "@/lib/four-product-gift";
 import { isBlackFridayActive } from "@/lib/black-friday";
 import { CHECKOUT_FIELDS, type CheckoutField } from "@/lib/checkout-diagnostics";
@@ -84,7 +85,7 @@ function onPaymentLocationChange(callback: () => void) {
 export default function CheckoutPage() {
   const { cart, clearCart } = useStore();
   const { lines, loading } = useCartCatalog(cart);
-  const { freeShippingThreshold, shippingFee, shippingCampaignActive, loading: commerceLoading } = useCommerceSettings();
+  const { freeShippingThreshold, shippingFee, shippingCampaignActive, campaigns, failed: commerceFailed, loading: commerceLoading } = useCommerceSettings();
   const formRef = useRef<HTMLFormElement>(null);
   const [internalTest, setInternalTest] = useState(false);
   const [invoiceType, setInvoiceType] = useState<"individual" | "company">("individual");
@@ -118,17 +119,19 @@ export default function CheckoutPage() {
   });
   const hasUnknownPrice = lines.some(x => x.unitPrice === null);
   const subtotal = lines.reduce((sum, x) => sum + ((x.unitPrice || 0) * x.line.qty), 0);
-  const blackFriday = isBlackFridayActive();
-  const pricedLines = lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice }));
+  const blackFriday = campaigns===null && isBlackFridayActive();
+  const pricedLines = lines.map(x => ({ slug: x.line.slug, qty: x.line.qty, unitPrice: x.unitPrice, categoryId:x.product.categoryId }));
   const concurrent = concurrentCampaignDiscount(pricedLines);
-  const promotion = blackFriday ? { amount: concurrent.gift, label: "1 Alana 1 Bedava" } : bestGiftPromotion(pricedLines);
+  const managed=campaigns!==null ? bestCampaign(campaigns,pricedLines) : null;
+  const promotion = managed ?? (blackFriday ? { amount: concurrent.gift, label: "1 Alana 1 Bedava" } : bestGiftPromotion(pricedLines));
   const gift = promotion.amount;
-  const discount = blackFriday ? concurrent.total : gift + (coupon ? Math.round((subtotal - gift) * coupon.percent) / 100 : 0);
+  const couponBlocked=blackFriday || (managed!==null && gift>0);
+  const discount = managed ? gift + (!couponBlocked && coupon ? Math.min(Math.round(subtotal * coupon.percent)/100, Math.max(0,subtotal-0.01)) : 0) : blackFriday ? concurrent.total : gift + (coupon ? Math.round((subtotal - gift) * coupon.percent) / 100 : 0);
   const discountedSubtotal = subtotal - discount;
-  const freeShipping = discountedSubtotal >= freeShippingThreshold;
+  const freeShipping = managed?.freeShipping || discountedSubtotal >= freeShippingThreshold;
   const effectiveShippingFee = lines.length === 0 ? 0 : freeShipping ? 0 : shippingFee;
   const total = effectiveShippingFee === null ? null : discountedSubtotal + effectiveShippingFee;
-  const submitDisabled = submitting || loading || commerceLoading || !lines.length || hasUnknownPrice || total === null;
+  const submitDisabled = submitting || loading || commerceLoading || commerceFailed || !lines.length || hasUnknownPrice || total === null;
   async function applyCoupon() {
     const code = couponInput.trim().toUpperCase();
     if (!/^[A-Z0-9]{3,32}$/.test(code)) { setCoupon(null); setCouponMessage("Geçerli bir indirim kodu girin."); return; }
@@ -227,7 +230,7 @@ export default function CheckoutPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting || loading || commerceLoading || !lines.length || hasUnknownPrice || total === null) return;
+    if (submitting || loading || commerceLoading || commerceFailed || !lines.length || hasUnknownPrice || total === null) return;
 
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const selectedPaymentMethod = submitter instanceof HTMLButtonElement && submitter.value === "eft" ? "eft" : "card";
@@ -305,7 +308,8 @@ export default function CheckoutPage() {
                 postalCode,
                 addressLine,
               },
-          affiliateCode: blackFriday ? undefined : coupon?.code || undefined,
+          expectedGrandTotal: total===null?undefined:Math.round(total*100)/100,
+          affiliateCode: couponBlocked ? undefined : coupon?.code || undefined,
           items: lines.map(({ line }) => ({
             slug: line.slug,
             qty: line.qty,
@@ -483,11 +487,12 @@ export default function CheckoutPage() {
       <div className="summary-kicker">SİPARİŞ ÖZETİ</div><h2 className="checkout-summary-heading">Ödemeniz</h2>
       {loading && cart.length > 0 ? <p>Sepet güncelleniyor...</p> : lines.length === 0 ? <p>Sepetiniz boş.</p> : lines.map(({ line, product }) => <div className="mini-product" key={line.slug + line.size + line.color}><img src={product.image} alt={product.name}/><p><b>{product.name}</b><br/><small>{line.qty} adet {line.size ? "· " + line.size : ""}{line.color ? " · " + line.color : ""}</small></p></div>)}
       <hr/>
+      {commerceFailed && <p role="alert">Kampanya bilgisi yüklenemedi. Sayfayı yenileyin.</p>}
       <p><span>Ara toplam</span><b>{hasUnknownPrice ? "Fiyat listesi bekleniyor" : formatPrice(subtotal)}</b></p>
-      {!blackFriday && <div className="affiliate-checkout-promo"><label htmlFor="affiliate-promo-code">İndirim kodu</label><div><input id="affiliate-promo-code" type="text" autoComplete="off" placeholder="İndirim kodu" value={couponInput} onChange={e=>{setCouponInput(e.target.value.toUpperCase());if (coupon?.code!==e.target.value.toUpperCase()){setCoupon(null);setCouponMessage("");}}}/><button type="button" onClick={applyCoupon} disabled={couponLoading}>{couponLoading?"Kontrol ediliyor":"Uygula"}</button></div>{couponMessage&&<small role="status">{couponMessage}</small>}{coupon&&<button type="button" className="affiliate-promo-clear" onClick={()=>{setCoupon(null);setCouponInput("");setCouponMessage("İndirim kaldırıldı.");void fetch("/api/influencer/clear",{method:"POST"}).catch(()=>undefined)}}>Kodu kaldır</button>}</div>}
-      {blackFriday && <p><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(concurrent.blackFriday)}</b></p>}
+      {!couponBlocked && <div className="affiliate-checkout-promo"><label htmlFor="affiliate-promo-code">İndirim kodu</label><div><input id="affiliate-promo-code" type="text" autoComplete="off" placeholder="İndirim kodu" value={couponInput} onChange={e=>{setCouponInput(e.target.value.toUpperCase());if (coupon?.code!==e.target.value.toUpperCase()){setCoupon(null);setCouponMessage("");}}}/><button type="button" onClick={applyCoupon} disabled={couponLoading}>{couponLoading?"Kontrol ediliyor":"Uygula"}</button></div>{couponMessage&&<small role="status">{couponMessage}</small>}{coupon&&<button type="button" className="affiliate-promo-clear" onClick={()=>{setCoupon(null);setCouponInput("");setCouponMessage("İndirim kaldırıldı.");void fetch("/api/influencer/clear",{method:"POST"}).catch(()=>undefined)}}>Kodu kaldır</button>}</div>}
+      {!managed && blackFriday && <p><span>BLACK FRIDAY · %25 indirim</span><b>-{formatPrice(concurrent.blackFriday)}</b></p>}
       {gift > 0 && <p><span>{promotion.label}</span><b>-{formatPrice(gift)}</b></p>}
-      {!blackFriday && coupon&&<p><span>{coupon.code} indirimi (%{coupon.percent})</span><b>-{formatPrice(discount-gift)}</b></p>}
+      {!couponBlocked && coupon&&<p><span>{coupon.code} indirimi (%{coupon.percent})</span><b>-{formatPrice(discount-gift)}</b></p>}
       <p><span>Kargo</span><b>{commerceLoading ? "Hesaplanıyor" : freeShipping ? "Ücretsiz" : hasUnknownPrice ? "Hesaplanacak" : effectiveShippingFee === null ? "Kargo tutarı onayda" : formatPrice(effectiveShippingFee)}</b></p>
       <p className="checkout-grand-total"><span>Toplam</span><b>{hasUnknownPrice ? "—" : commerceLoading ? "Hesaplanıyor" : total === null ? "Kargo tutarı onayda" : formatPrice(total)}</b></p>
       <div className="checkout-trust">

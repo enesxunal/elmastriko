@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import { Product, formatPrice } from "@/lib/catalog";
+import { campaignProductLabels } from "@/lib/store-campaigns";
 import { FLOWER_CARDIGAN_SLUGS } from "@/lib/four-product-gift";
 import { blackFridayPrice, isBlackFridayActive } from "@/lib/black-friday";
 import { useStore } from "./StoreProvider";
@@ -12,7 +13,9 @@ import { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { trackProductView, trackCartAddition } from "@/lib/commerce-tracking";
 
 export default function ProductPurchase({ product, initialVariantId, selectedColor, onColorChange }: { product: Product; initialVariantId?: string; selectedColor?: string; onColorChange?: (color: string) => void }) {
-  const { shippingCampaignActive, shippingFee, freeShippingThreshold, loading: shippingLoading } = useCommerceSettings();
+  const { shippingCampaignActive, shippingFee, freeShippingThreshold, loading: shippingLoading, campaigns, failed } = useCommerceSettings();
+  const legacy=!shippingLoading&&!failed&&campaigns===null;
+  const labels=campaignProductLabels(campaigns,product);
   const { addToCart, favorites, toggleFavorite } = useStore();
   const initialVariant = product.variants?.find(variant => variant.id === initialVariantId) || product.variants?.find(variant => variant.available > 0) || product.variants?.[0];
   const [size, setSize] = useState(initialVariant?.size || product.sizes[0] || "");
@@ -114,9 +117,10 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
   return <>
     <span className="product-category">{product.category === "kadin" ? "Kadın" : "Erkek"} / {product.type}</span>
     <h1>{product.name}</h1>
-    <div className="product-main-price">{isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && selectedPrice !== null ? <span className="bf-sale-price"><del>{formatPrice(selectedPrice)}</del><strong>{formatPrice(blackFridayPrice(selectedPrice))}</strong><small className="bf-sale-tag">BLACK FRIDAY -%25</small></span> : formatPrice(selectedPrice)}</div>
+    <div className="product-main-price">{legacy && isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) && selectedPrice !== null ? <span className="bf-sale-price"><del>{formatPrice(selectedPrice)}</del><strong>{formatPrice(blackFridayPrice(selectedPrice))}</strong><small className="bf-sale-tag">BLACK FRIDAY -%25</small></span> : formatPrice(selectedPrice)}</div>
     <p className="product-shipping-note">{shippingCampaignActive ? "Tüm siparişlerde kargo ücretsiz. Minimum tutar yok." : shippingLoading ? "Kargo bilgisi yükleniyor…" : selectedPrice !== null && selectedPrice * safeQty >= freeShippingThreshold ? "Bu seçimde kargo ücretsiz." : shippingFee !== null ? `Kargo ${formatPrice(shippingFee)} · ${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz.` : "Kargo bedeli sepette gösterilir."}</p>
-    {FLOWER_CARDIGAN_SLUGS.has(product.slug) && <div className="shipping-progress" role="note"><strong>1 Alana 1 Bedava</strong><p>Kampanyaya dahil iki hırka seçin; uygun fiyatlı olan sepette otomatik olarak ücretsiz olur. Renk ve bedenleri karıştırabilirsiniz.</p></div>}
+    {labels.length>0&&<div className="shipping-progress" role="note"><strong>Sepette kampanya</strong>{labels.map(label=><p key={label}>{label}</p>)}<small>Uygun koşullar sağlandığında en avantajlı tek ürün indirimi otomatik uygulanır.</small></div>}
+    {legacy && FLOWER_CARDIGAN_SLUGS.has(product.slug) && <div className="shipping-progress" role="note"><strong>1 Alana 1 Bedava</strong><p>Kampanyaya dahil iki hırka seçin; uygun fiyatlı olan sepette otomatik olarak ücretsiz olur. Renk ve bedenleri karıştırabilirsiniz.</p></div>}
     <p className="product-desc">{product.description}</p>
 
     {product.colors.length > 1 && <div className="product-option">
@@ -182,7 +186,7 @@ export default function ProductPurchase({ product, initialVariantId, selectedCol
 
     <section className="mobile-product-buybar" aria-label="Hızlı satın alma">
       <div className="mobile-product-buybar-info">
-        <strong>{formatPrice(isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) ? blackFridayPrice(selectedPrice) : selectedPrice)}</strong>
+        <strong>{formatPrice(legacy && isBlackFridayActive() && !FLOWER_CARDIGAN_SLUGS.has(product.slug) ? blackFridayPrice(selectedPrice) : selectedPrice)}</strong>
         {product.sizes.length > 0 ? <label>
           <span>Beden</span>
           <select aria-label="Hızlı satın alma beden seçimi" value={size} onChange={event => { setSize(event.target.value); setQty(1); setAdded(false); setStockError(""); }}>

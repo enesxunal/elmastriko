@@ -1,6 +1,7 @@
 "use client";
 
 import { useCommerceSettings } from "@/hooks/useCommerceSettings";
+import { campaignActive } from "@/lib/store-campaigns";
 import BlackFridayCountdown from "./BlackFridayCountdown";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
@@ -9,7 +10,7 @@ import { ArrowRight, Heart, Search, ShoppingBag, UserRound } from "lucide-react"
 import { useStore } from "./StoreProvider";
 
 export default function StoreHeader() {
-  const { shippingCampaignActive, loading, freeShippingThreshold } = useCommerceSettings();
+  const { shippingCampaignActive, loading, freeShippingThreshold, campaigns } = useCommerceSettings();
   const { cartCount, favorites } = useStore();
   const menuRef = useRef<HTMLDetailsElement>(null);
 
@@ -37,7 +38,8 @@ export default function StoreHeader() {
 
   return (
     <>
-      <BlackFridayCountdown/>
+      {campaigns===null&&<BlackFridayCountdown/>}
+      {campaigns?.filter(c=>c.kind!=="free_shipping"&&c.scope==="all"&&campaignActive(c)).length ? <div className="store-campaign-announcement"><Link href="/sepet">{campaigns.filter(c=>c.kind!=="free_shipping"&&c.scope==="all"&&campaignActive(c)).map(c=>c.name).join(" · ")} · Sepette otomatik indirim</Link></div> : null}
       <div className="topbar">
         <span>{shippingCampaignActive ? "Tüm siparişlerde ücretsiz kargo" : loading ? "Türkiye içi gönderim" : `${freeShippingThreshold.toLocaleString("tr-TR")} TL ve üzeri ücretsiz kargo`}</span>
         <span className="topbar-center">Yeni sezon · 2026</span>

@@ -2,6 +2,7 @@ export type Product = {
   slug: string;
   name: string;
   category: "kadin" | "erkek";
+  categoryId?: string | null;
   type: string;
   price: number | null;
   image: string;

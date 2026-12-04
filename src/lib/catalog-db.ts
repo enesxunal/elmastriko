@@ -10,6 +10,7 @@ type DbProduct = {
   description: string | null;
   gender: "kadin" | "erkek" | "unisex" | null;
   product_type: string | null;
+  category_id?: string | null;
   base_price: number | string | null;
   compare_at_price: number | string | null;
   is_active: boolean;
@@ -67,6 +68,7 @@ function mapDbProduct(row: DbProduct): Product {
   return {
     slug: row.slug,
     name: row.name,
+    categoryId: row.category_id,
     category: row.gender === "erkek" ? "erkek" : "kadin",
     type: row.product_type || "Triko",
     price: numericPrice === null ? null : Number(numericPrice),
@@ -99,7 +101,7 @@ const fetchDbProducts = cache(async function fetchDbProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(`
-      id, slug, name, description, gender, product_type, base_price, compare_at_price,
+      id, slug, name, description, gender, product_type, category_id, base_price, compare_at_price,
       is_active, is_featured, created_at,
       product_images(url, sort_order, alt_text, variant_id),
       product_variants(id, sku, color, size, price, is_active, inventory(stock, reserved))

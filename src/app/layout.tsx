@@ -1,5 +1,6 @@
 import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
+import { CommerceSettingsProvider } from "@/hooks/useCommerceSettings";
 import { StoreProvider } from "@/components/StoreProvider";
 import ShippingCampaignPopup from "@/components/ShippingCampaignPopup";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
@@ -94,6 +95,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <MetaPageView/>
     <AnalyticsTracker/>
     <InfluencerReferralCapture/>
-    <StoreProvider>{children}<ShippingCampaignPopup/><FloatingWhatsApp/></StoreProvider>
+    <StoreProvider><CommerceSettingsProvider>{children}<ShippingCampaignPopup/><FloatingWhatsApp/></CommerceSettingsProvider></StoreProvider>
   </body></html>;
 }

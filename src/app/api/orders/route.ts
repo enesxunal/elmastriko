@@ -33,6 +33,7 @@ type OrderPayload = {
   };
   items: Array<{ slug: string; qty: number; size?: string; color?: string }>;
   affiliateCode?: string;
+  expectedGrandTotal?: number;
   analytics?: { sessionId?: string; visitorId?: string };
   diagnostics?: CheckoutDiagnosticContext;
 };
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
     console.error("Store order creation failed", { code: error.code, category: checkoutErrorCode(error.message) });
     const stockUnavailable = checkoutErrorCode(error.message) === "stock";
     const status = stockUnavailable || error.message.includes("price_missing") ? 409 : 400;
-    const message = stockUnavailable
+    const message = error.message.includes("campaign_price_changed") ? "Kampanya veya sepet tutarı değişti. Sayfayı yenileyip yeni toplamı kontrol edin." : stockUnavailable
       ? "Sepetinizdeki bir ürünün seçilen renk ve bedeninde yeterli stok kalmadı. Lütfen sepetinizi güncelleyin."
       : error.message;
     return NextResponse.json({ error: message }, { status });
@@ -88,7 +89,7 @@ export async function POST(request: NextRequest) {
   // The existing DB function creates and reserves the order from trusted
   // catalog prices. Only then apply the limited Black Friday campaign, before
   // the order number or payment initiation is returned to the shopper.
-  if (blackFriday) {
+  if (blackFriday && !("campaignId" in result)) {
     const subtotal = Number(result.subtotal);
     if (!result.orderId || !Number.isFinite(subtotal) || subtotal <= 0) {
       console.error("Black Friday order response is incomplete");
