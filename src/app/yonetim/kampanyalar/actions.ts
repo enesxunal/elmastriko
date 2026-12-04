@@ -66,5 +66,5 @@ export async function saveCampaignShipping(fd:FormData) {
   const {data:saved,error:saveError}=await supabase.from("site_settings").update({value,updated_by:user.id,updated_at:new Date().toISOString()}).eq("key","commerce").eq("updated_at",row.updated_at).select("key");
   if(saveError||saved?.length!==1)return fail("Kargo ayarı kaydedilemedi.");
   await supabase.from("audit_logs").insert({actor_id:user.id,action:"update",entity_type:"store_shipping",entity_id:"commerce",metadata:{fee,threshold}});
-  revalidatePath(path);redirect(path+"?saved=1");
+  revalidatePath(path);redirect(path+"?view=shipping&saved=1");
 }
